@@ -12,7 +12,7 @@
 		"@lyre/api": "workspace:*",
 		"ai": "7.0.183",
 		"drizzle-orm": "^0.45.4",
-		"hono": "4.13.19",
+		"hono": "4.13.23",
 		"jose": "6.2.18"
 	},
 	"devDependencies": {
