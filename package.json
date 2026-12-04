@@ -44,7 +44,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",
-		"@playwright/test": "1.65.1",
+		"@playwright/test": "1.65.2",
 		"@types/better-sqlite3": "9.6.0",
 		"@types/bun": "^1.4.5",
 		"@vitest/coverage-v8": "5.1.2",
@@ -54,7 +54,7 @@
 		"vitest": "5.1.2"
 	},
 	"overrides": {
-		"ws": "^8.21.0",
+		"ws": "^8.23.0",
 		"esbuild": "^0.28.1",
 		"@babel/core": "^7.29.6",
 		"js-yaml": "^4.2.0",
@@ -72,7 +72,7 @@
 		"browserslist": "^4.28.7",
 		"nanoid": "^3.3.18",
 		"source-map-js": "^1.2.2",
-		"tailwind-merge": "^3.7.1"
+		"tailwind-merge": "^3.7.3"
 	},
 	"trustedDependencies": [
 		"@biomejs/biome",
