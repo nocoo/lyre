@@ -43,7 +43,7 @@
 		"macos:dmg": "bash scripts/build-dmg.sh"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.9",
+		"@biomejs/biome": "2.6.10",
 		"@playwright/test": "1.65.2",
 		"@types/better-sqlite3": "9.6.0",
 		"@types/bun": "^1.4.5",
@@ -60,7 +60,7 @@
 		"js-yaml": "^4.2.0",
 		"undici": "^7.30.1",
 		"zod": "^4.6.6",
-		"vite": "8.4.0",
+		"vite": "8.4.1",
 		"postcss": "^8.5.23",
 		"sharp": "0.35.5",
 		"@ai-sdk/anthropic": {
