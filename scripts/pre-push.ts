@@ -20,11 +20,13 @@ import { type Subprocess, spawn } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const MACOS_DIR = resolve(ROOT, "apps/macos");
+const DEFAULT_DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer";
 
 interface Step {
 	name: string;
 	cmd: string[];
 	cwd?: string;
+	env?: Record<string, string | undefined>;
 	/** When true, inherit stdio so output streams live. */
 	live?: boolean;
 }
@@ -44,6 +46,10 @@ const STEPS: Step[] = [
 		name: "macos swiftlint",
 		cmd: ["swiftlint", "lint", "--strict", "Lyre/", "LyreTests/"],
 		cwd: MACOS_DIR,
+		env: {
+			...process.env,
+			DEVELOPER_DIR: process.env.DEVELOPER_DIR ?? DEFAULT_DEVELOPER_DIR,
+		},
 	},
 ];
 
@@ -58,6 +64,7 @@ async function run(step: Step): Promise<Outcome> {
 	const start = performance.now();
 	const proc: Subprocess = spawn(step.cmd, {
 		cwd: step.cwd,
+		env: step.env,
 		stdout: step.live ? "inherit" : "pipe",
 		stderr: step.live ? "inherit" : "pipe",
 	});
