@@ -39,7 +39,7 @@ jobs:
       artifact-path: apps/api/.cloudflare/output
       deploy-script: "bun --cwd apps/api deploy"
       d1-migrations: true
-      d1-command: "d1 migrations apply 442d7cfb-e68d-4746-a83f-9eba16dd308c --dir packages/api/migrations --pattern 0002_transcription_job_indexes.sql"
+      d1-command: "d1 migrations apply 442d7cfb-e68d-4746-a83f-9eba16dd308c --dir packages/api/migrations --pattern packages/api/migrations/0002_transcription_job_indexes.sql"
       environment: production
       concurrency-group: deploy-worker-production
       timeout-minutes: 15
