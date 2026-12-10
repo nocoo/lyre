@@ -234,6 +234,7 @@ jobs:
     name: "L4: E2E"
     needs: [b1-build]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       tested-sha: ${{ steps.record-sha.outputs.sha }}
     steps:

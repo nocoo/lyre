@@ -18,11 +18,14 @@ export default defineConfig({
 		command: [
 			'bunx cf d1 raw 99e130cd-a2ac-4150-a26d-077b6690496f --local --mode test --sql="$(cat ../../e2e/schema.sql)"',
 			"&&",
-			"bunx cf dev --mode test -- --host 127.0.0.1 --port 27016 --strictPort",
+			// Run vite directly instead of `cf dev`: cf dev spawns vite with detached: true,
+			// so Playwright's SIGKILL to the webServer process group leaves vite/workerd alive holding stdio pipes open.
+			"exec bunx vite dev --mode test --host 127.0.0.1 --port 27016 --strictPort",
 		].join(" "),
 		cwd: "apps/api",
 		port: 27016,
 		reuseExistingServer: !process.env.CI,
 		timeout: 60_000,
+		gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
 	},
 });
