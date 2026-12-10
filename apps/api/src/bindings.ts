@@ -2,8 +2,8 @@
  * Cloudflare Worker bindings expected by the Hono app.
  *
  * `DB` is the D1 binding. The remaining string fields are populated via
- * `wrangler secret put` (in production) or `[vars]` (for non-secret
- * config). Any new env-var read in `@lyre/api` should be mirrored here
+ * `cf workers secrets update <KEY> --worker lyre` (in production) or `env`
+ * bindings in `cloudflare.config.ts` (for non-secret config). Any new env-var read in `@lyre/api` should be mirrored here
  * AND in `runtime-context.ts` so the worker can pass it through.
  */
 
@@ -20,7 +20,7 @@ export interface Bindings {
 	// Cloudflare Access — required for verifying the
 	// `Cf-Access-Jwt-Assertion` header. Both must be set in production;
 	// missing/empty values cause the middleware to reject the assertion
-	// (fail-closed). Set via `wrangler secret put` or `[vars]`.
+	// (fail-closed). Set via `cf workers secrets update` or `cloudflare.config.ts`.
 	CF_ACCESS_TEAM_DOMAIN?: string;
 	CF_ACCESS_AUD?: string;
 

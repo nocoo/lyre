@@ -6,13 +6,13 @@
  *   G1: lint               (web + api lint)
  *   G1: typecheck          (web + worker + api)
  *   L1: test:coverage      (vitest unit + coverage)
- *   L2: test:e2e           (wrangler dev --env test, longest)  ← live
+ *   L3: test:e2e           (cf dev --mode test, longest)  ← live
  *   macOS L1: xcodebuild test (LyreTests scheme)
  *   macOS G1: swiftlint    (--strict)
  *
  * Each task's stdout/stderr is buffered and replayed on completion,
  * except L2 (live) which streams in real time (longest task, includes
- * wrangler dev lifecycle logs). A summary table prints at the end.
+ * cf dev lifecycle logs). A summary table prints at the end.
  */
 
 import { resolve } from "node:path";

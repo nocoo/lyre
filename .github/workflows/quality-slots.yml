@@ -13,7 +13,6 @@ permissions:
 env:
   BUN_VERSION: "1.4.0"
   NODE_VERSION: "26.12.1"
-  WRANGLER_SEND_METRICS: "false"
   CI: "true"
 
 jobs:
@@ -162,8 +161,14 @@ jobs:
       - run: bun run build
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: b1-build
+          name: b1-static
           path: apps/api/static/
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: cf-output
+          path: apps/api/.cloudflare/output/
           retention-days: 1
           if-no-files-found: error
       - name: Record SHA
@@ -197,7 +202,7 @@ jobs:
     if: ${{ vars.ENABLE_L2_RUNTIME == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - run: echo "N/A - L3/L4 use wrangler dev"
+      - run: echo "N/A - L3/L4 use cf dev"
 
   l3-integration:
     name: "L3: Integration"
@@ -217,7 +222,7 @@ jobs:
           install-policy: trusted
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: b1-build
+          name: b1-static
           path: apps/api/static
       - run: bun run test:e2e
       - name: Record SHA
@@ -243,7 +248,7 @@ jobs:
           install-policy: trusted
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: b1-build
+          name: b1-static
           path: apps/api/static
       - uses: nocoo/base-ci/.github/actions/setup-playwright@88a1b548af2b2243e4e5a6b0e9f083868a2f746f # v2026.26
         with:
@@ -281,10 +286,10 @@ jobs:
           install-policy: trusted
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: b1-build
-          path: apps/api/static
+          name: cf-output
+          path: apps/api/.cloudflare/output
       - working-directory: apps/api
-        run: bunx wrangler deploy --env="" --dry-run
+        run: bunx cf deploy --prebuilt --dry-run
       - name: Record SHA
         id: record-sha
         if: always()

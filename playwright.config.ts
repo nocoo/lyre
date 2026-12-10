@@ -16,9 +16,9 @@ export default defineConfig({
 	},
 	webServer: {
 		command: [
-			"npx wrangler d1 execute lyre-db-test --env test --local --file ../../e2e/schema.sql",
+			'bunx cf d1 raw 99e130cd-a2ac-4150-a26d-077b6690496f --local --mode test --sql="$(cat ../../e2e/schema.sql)"',
 			"&&",
-			"npx wrangler dev --env test --port 27016",
+			"bunx cf dev --mode test -- --host 127.0.0.1 --port 27016 --strictPort",
 		].join(" "),
 		cwd: "apps/api",
 		port: 27016,

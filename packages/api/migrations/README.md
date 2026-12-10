@@ -9,9 +9,7 @@ truth for the running code; these files are the source of truth for
 ## Apply to a new environment
 
 ```bash
-for f in packages/api/migrations/*.sql; do
-  bunx wrangler d1 execute lyre-db --remote --file "$f"
-done
+bunx cf d1 migrations apply 442d7cfb-e68d-4746-a83f-9eba16dd308c --dir packages/api/migrations
 ```
 
 Order matters — the shell glob sorts lexically, which matches the

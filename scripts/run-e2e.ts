@@ -1,25 +1,28 @@
 /**
- * L2: API E2E test runner with full server lifecycle.
+ * L3: API E2E test runner with full server lifecycle.
  *
  * Steps:
- *   1. Spawn `wrangler dev --env test` on port 7017
- *   2. Wait for server ready (poll /api/live)
- *   3. Run `bun test e2e/api/`
- *   4. Kill server
- *   5. Exit with test exit code
+ *   1. Apply e2e/schema.sql to local test D1 via `cf d1 raw --local --mode test`
+ *   2. Spawn `cf dev --mode test` on port 7017
+ *   3. Wait for server ready (poll /api/live)
+ *   4. Run `bun test e2e/api/`
+ *   5. Kill server
+ *   6. Exit with test exit code
  *
- * The test environment uses E2E_SKIP_AUTH=true (in wrangler.toml [env.test])
+ * The test mode uses E2E_SKIP_AUTH=true (in cloudflare.config.ts mode "test")
  * which synthesizes a stable test user, and a separate test D1 database.
  *
  * Usage:
  *   bun run scripts/run-e2e.ts
  */
 
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Subprocess } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const WORKER_DIR = resolve(ROOT, "apps/api");
+const TEST_D1_ID = "99e130cd-a2ac-4150-a26d-077b6690496f";
 const E2E_PORT = 7017;
 const POLL_INTERVAL_MS = 500;
 const MAX_WAIT_MS = 60_000;
@@ -27,8 +30,6 @@ const MAX_WAIT_MS = 60_000;
 // ---------------------------------------------------------------------------
 // Step 0: Ensure static assets exist (worktree-friendly)
 // ---------------------------------------------------------------------------
-
-import { existsSync } from "node:fs";
 
 async function ensureStaticAssets(): Promise<void> {
 	const staticDir = resolve(WORKER_DIR, "static");
@@ -54,21 +55,11 @@ async function ensureStaticAssets(): Promise<void> {
 
 async function applySchema(): Promise<void> {
 	const schemaPath = resolve(ROOT, "e2e/schema.sql");
+	const schemaSql = readFileSync(schemaPath, "utf8");
 	console.log("Step 1: Applying D1 schema to local database...");
 
 	const proc = Bun.spawn(
-		[
-			"npx",
-			"wrangler",
-			"d1",
-			"execute",
-			"lyre-db-test",
-			"--env",
-			"test",
-			"--local",
-			"--file",
-			schemaPath,
-		],
+		["bunx", "cf", "d1", "raw", TEST_D1_ID, "--local", "--mode", "test", `--sql=${schemaSql}`],
 		{
 			cwd: WORKER_DIR,
 			stdout: "inherit",
@@ -89,13 +80,28 @@ async function applySchema(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 function spawnDevServer(): Subprocess {
-	console.log(`Step 2: Starting wrangler dev --env test on port ${E2E_PORT}...`);
+	console.log(`Step 2: Starting cf dev --mode test on port ${E2E_PORT}...`);
 
-	const proc = Bun.spawn(["npx", "wrangler", "dev", "--env", "test", "--port", String(E2E_PORT)], {
-		cwd: WORKER_DIR,
-		stdout: "inherit",
-		stderr: "inherit",
-	});
+	const proc = Bun.spawn(
+		[
+			"bunx",
+			"cf",
+			"dev",
+			"--mode",
+			"test",
+			"--",
+			"--host",
+			"127.0.0.1",
+			"--port",
+			String(E2E_PORT),
+			"--strictPort",
+		],
+		{
+			cwd: WORKER_DIR,
+			stdout: "inherit",
+			stderr: "inherit",
+		},
+	);
 
 	return proc;
 }
@@ -105,7 +111,7 @@ function spawnDevServer(): Subprocess {
 // ---------------------------------------------------------------------------
 
 async function waitForServer(): Promise<void> {
-	const url = `http://localhost:${E2E_PORT}/api/live`;
+	const url = `http://127.0.0.1:${E2E_PORT}/api/live`;
 	const start = Date.now();
 
 	console.log(`Step 3: Waiting for server at ${url}...`);
@@ -151,7 +157,7 @@ async function runTests(): Promise<number> {
 // ---------------------------------------------------------------------------
 
 async function main(): Promise<void> {
-	console.log("=== L2: API E2E Test Runner ===\n");
+	console.log("=== L3: API E2E Test Runner ===\n");
 
 	await ensureStaticAssets();
 	await applySchema();

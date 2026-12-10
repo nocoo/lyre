@@ -13,7 +13,7 @@
 	"scripts": {
 		"dev": "bun run web:dev",
 		"dev:all": "bun run worker:dev & bun run web:dev",
-		"build": "bun run web:build",
+		"build": "bun run web:build && bun run worker:build",
 		"lint": "biome check --error-on-warnings .",
 		"lint:fix": "biome check --write .",
 		"test": "vitest run",
@@ -23,11 +23,12 @@
 		"test:macos:live": "bun run scripts/test-macos.ts --live",
 		"typecheck": "bun run web:typecheck && bun run worker:typecheck && bun run api:typecheck && bun run scripts:typecheck",
 		"scripts:typecheck": "tsc --noEmit -p scripts/tsconfig.json",
-		"deploy": "bun run web:build && bun run --cwd apps/api deploy",
+		"deploy": "bun run build && bun run --cwd apps/api deploy",
 		"web:dev": "bun run --cwd apps/web dev",
 		"web:build": "bun run --cwd apps/web build",
 		"web:typecheck": "bun run --cwd apps/web typecheck",
 		"worker:dev": "bun run --cwd apps/api dev",
+		"worker:build": "bun run --cwd apps/api build",
 		"worker:typecheck": "bun run --cwd apps/api typecheck",
 		"api:typecheck": "bun run --cwd packages/api typecheck",
 		"test:e2e": "bun run scripts/run-e2e.ts",
@@ -49,6 +50,7 @@
 		"@types/bun": "^1.4.5",
 		"@vitest/coverage-v8": "5.1.2",
 		"better-sqlite3": "13.2.0",
+		"cf": "1.0.0",
 		"husky": "^9.1.7",
 		"typescript": "^7.0.2",
 		"vitest": "5.1.2"
@@ -77,6 +79,7 @@
 	"trustedDependencies": [
 		"@biomejs/biome",
 		"better-sqlite3",
-		"husky"
+		"husky",
+		"workerd"
 	]
 }

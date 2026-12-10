@@ -125,7 +125,7 @@
 			"!**/node_modules",
 			"!**/dist",
 			"!**/coverage",
-			"!**/.wrangler",
+			"!**/.cloudflare",
 			"!**/build",
 			"!test-results",
 			"!playwright-report",
