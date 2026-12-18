@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.1.10 (2026-12-19)
+
+### Changed
+
+- Bump `nocoo/base-ci` from `v2026.26` to `v2026.27` and CI `NODE_VERSION` to `26.15.1` (CVE-2026-143945).
+- Include routine dependency maintenance (`semver`, `@types/react`, `@playwright/test`) since `v2.1.9`.
+
+This release publishes Web/Worker changes only; macOS `project.yml` stays at `2.1.8`.
+
 ## v2.1.9 (2026-11-19)
 
 ### Changed

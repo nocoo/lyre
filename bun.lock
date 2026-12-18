@@ -19,7 +19,7 @@
     },
     "apps/api": {
       "name": "@lyre/api-worker",
-      "version": "2.1.9",
+      "version": "2.1.10",
       "dependencies": {
         "@lyre/api": "workspace:*",
         "ai": "7.1.5",
@@ -39,7 +39,7 @@
     },
     "apps/web": {
       "name": "@lyre/web",
-      "version": "2.1.9",
+      "version": "2.1.10",
       "dependencies": {
         "@lyre/api": "workspace:*",
         "@nocoo/basalt": "^3.6.3",
@@ -69,7 +69,7 @@
     },
     "packages/api": {
       "name": "@lyre/api",
-      "version": "2.1.9",
+      "version": "2.1.10",
       "dependencies": {
         "@nocoo/next-ai": "^0.4.0",
         "ai": "7.1.5",
