@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.1.11 (2026-12-19)
+
+### Changed
+
+- Migrate to Bun 1.5.0 native tooling (`bun check`, `bun lint`, `bun fmt`, `bun test`, `bunfig.toml`) and zero-dependency `.githooks/`, replacing Biome, Vitest, Husky, and standalone `tsc` (`626d9bf`).
+- Bump `nocoo/base-ci` from `v2026.27` to `v2026.28` and Worker deploy `runtime-version` to `1.5.0` (`626d9bf`).
+- Migrate the in-memory unit test database fixture from `better-sqlite3` to `bun:sqlite` (`5722e35`).
+
+This release publishes Web/Worker changes only; macOS `project.yml` stays at `2.1.8`.
+
 ## v2.1.10 (2026-12-19)
 
 ### Changed
