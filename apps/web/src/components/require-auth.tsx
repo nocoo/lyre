@@ -9,6 +9,7 @@
  */
 
 import type { ReactNode } from "react";
+
 import LoadingScreen from "@/components/loading-screen";
 import { useMe } from "@/hooks/use-me";
 

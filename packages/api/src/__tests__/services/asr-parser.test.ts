@@ -4,7 +4,8 @@
  * (task #4) can rely on every track surfacing in the persisted
  * transcript.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { SENTENCE_ID_CHANNEL_STRIDE } from "../../contracts/recordings";
 import { parseTranscriptionResult } from "../../services/asr";
 

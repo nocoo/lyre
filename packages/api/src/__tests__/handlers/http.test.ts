@@ -2,7 +2,8 @@
  * Tests for `handlers/http.ts` — response helpers.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
 	badRequest,
 	bytes,

@@ -7,6 +7,7 @@
  */
 
 import type { MiddlewareHandler } from "hono";
+
 import type { Bindings, Variables } from "../bindings";
 import { openD1 } from "../lib/d1";
 import { buildLyreEnv } from "../lib/env";

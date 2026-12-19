@@ -23,7 +23,8 @@
 
 import { makeUsersRepo } from "@lyre/api/db/repositories";
 import type { MiddlewareHandler } from "hono";
-import { createRemoteJWKSet, type JWTPayload, type JWTVerifyGetKey, jwtVerify } from "jose";
+import { createRemoteJWKSet, type JWTPayload, jwtVerify, type JWTVerifyGetKey } from "jose";
+
 import type { Bindings, Variables } from "../bindings";
 
 interface AccessPayload extends JWTPayload {

@@ -435,13 +435,13 @@ async function safeFetch(
 		const exitCode = await proc.exited;
 		if (exitCode !== 0) {
 			const stderr = await new Response(proc.stderr).text();
-			throw new Error(`curl failed (exit ${exitCode}): ${stderr}`);
+			throw new Error(`curl failed (exit ${exitCode}): ${stderr}`, { cause: error });
 		}
 
 		const lines = output.trimEnd().split("\n");
 		const statusLine = lines.pop();
 		if (statusLine === undefined) {
-			throw new Error("curl output empty; no status code line");
+			throw new Error("curl output empty; no status code line", { cause: error });
 		}
 		const statusCode = Number.parseInt(statusLine, 10);
 		const body = lines.join("\n");

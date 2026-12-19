@@ -3,6 +3,7 @@
  */
 
 import { eq } from "drizzle-orm";
+
 import type { TranscriptionSentence } from "../../lib/types";
 import { rowsAffected } from "../drivers/result";
 import { type DbTranscription, transcriptions } from "../schema";

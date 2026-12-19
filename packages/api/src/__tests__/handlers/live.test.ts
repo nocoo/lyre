@@ -2,7 +2,8 @@
  * Tests for `handlers/live.ts`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { liveHandler } from "../../handlers/live";
 
 describe("liveHandler", () => {

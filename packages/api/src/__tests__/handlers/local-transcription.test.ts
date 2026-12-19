@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { MAX_LOCAL_TRANSCRIPTION_BYTES, parseLocalTranscription } from "../../contracts/recordings";
 import {
 	createRecordingHandler,
@@ -109,7 +110,7 @@ describe("whisper JSON validation", () => {
 		expect(parsed.sentences).toHaveLength(1);
 		expect(parsed.sentences[0]?.sentenceId).toBe(0);
 	});
-	it.each([
+	const malformedShapes = [
 		null,
 		[],
 		{},
@@ -121,9 +122,12 @@ describe("whisper JSON validation", () => {
 		{ ...local, transcription: [null] },
 		{ ...local, transcription: [{ offsets: {}, text: "hello" }] },
 		{ ...local, transcription: [{ offsets: { from: 0, to: 1 }, text: 5 }] },
-	])("rejects malformed JSON shape %#", (value) => {
-		expect(() => parseLocalTranscription(value)).toThrow();
-	});
+	];
+	for (const [index, value] of malformedShapes.entries()) {
+		it(`rejects malformed JSON shape ${index}`, () => {
+			expect(() => parseLocalTranscription(value)).toThrow();
+		});
+	}
 	it.each([
 		[-1, 0],
 		[1, 0],

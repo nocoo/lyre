@@ -2,7 +2,8 @@
  * Tests for `handlers/jobs.ts`.
  */
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { cronTickHandler, getJobHandler, listJobsHandler } from "../../handlers/jobs";
 import type { AsrProvider } from "../../services/asr";
 import { resetAsrProvider, setAsrProvider } from "../../services/asr-provider";

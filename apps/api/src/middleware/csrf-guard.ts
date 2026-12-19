@@ -29,6 +29,7 @@
  */
 
 import type { MiddlewareHandler } from "hono";
+
 import type { Bindings, Variables } from "../bindings";
 
 const UNSAFE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);

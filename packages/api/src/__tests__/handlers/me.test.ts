@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { meHandler } from "../../handlers/me";
 import { resetAuthorProfileCache } from "../../lib/author-profile";
 import { makeCtx, setupAnonCtx, setupAuthedCtx } from "../_fixtures/runtime-context";

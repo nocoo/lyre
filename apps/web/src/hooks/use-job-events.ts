@@ -13,6 +13,7 @@
 
 import type { JobEvent } from "@lyre/api/contracts/jobs";
 import { useEffect, useRef } from "react";
+
 import { ApiError, apiJson } from "@/lib/api";
 
 export interface UseJobEventsOptions {

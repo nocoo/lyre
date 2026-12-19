@@ -5,7 +5,8 @@
  * that a URL is returned. We do NOT validate the signature.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { presignUploadHandler } from "../../handlers/upload";
 import { makeCtx, setupAnonCtx, setupAuthedCtx } from "../_fixtures/runtime-context";
 

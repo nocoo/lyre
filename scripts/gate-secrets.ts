@@ -17,7 +17,7 @@ async function main(): Promise<void> {
 		process.exit(1);
 	}
 
-	const proc = spawn(["gitleaks", "protect", "--staged", "--no-banner"], {
+	const proc = spawn(["gitleaks", "git", "--staged", "--no-banner", "--redact"], {
 		stdout: "inherit",
 		stderr: "inherit",
 	});

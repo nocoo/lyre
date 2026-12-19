@@ -1,6 +1,7 @@
 import { LinkProvider, ThemeProvider, Toaster, TooltipProvider } from "@nocoo/basalt";
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import { Route, Routes } from "react-router";
+
 import { AppShell } from "@/components/layout";
 import { RequireAuth } from "@/components/require-auth";
 import { AppLink } from "@/lib/app-link";

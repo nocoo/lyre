@@ -1,13 +1,14 @@
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { Check, ChevronDown, Copy, FileText, Loader2 } from "@nocoo/basalt/icons";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+
 import {
 	findActiveSentenceIndex,
 	findActiveWordIndex,
 	type RawWord,
 	type SentenceVM,
-	type TranscriptionVM,
 	toWordVM,
+	type TranscriptionVM,
 	type WordVM,
 } from "@/lib/recording-detail-vm";
 import { cn } from "@/lib/utils";

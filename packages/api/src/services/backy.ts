@@ -13,6 +13,7 @@
  */
 
 import { randomBytes } from "node:crypto";
+
 import { makeSettingsRepo } from "../db/repositories";
 import type { LyreDb } from "../db/types";
 import type { LyreEnv } from "../runtime/env";

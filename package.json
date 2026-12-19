@@ -3,7 +3,9 @@
 	"version": "2.1.10",
 	"private": true,
 	"type": "module",
+	"packageManager": "bun@1.5.0",
 	"engines": {
+		"bun": ">=1.5.0",
 		"node": "^22.22.0 || ^24.0.0 || >=26.0.0"
 	},
 	"workspaces": [
@@ -14,15 +16,18 @@
 		"dev": "bun run web:dev",
 		"dev:all": "bun run worker:dev & bun run web:dev",
 		"build": "bun run web:build && bun run worker:build",
-		"lint": "biome check --error-on-warnings .",
-		"lint:fix": "biome check --write .",
-		"test": "vitest run",
-		"test:watch": "vitest",
-		"test:coverage": "vitest run --coverage",
+		"lint": "bun lint --no-script --max-warnings=0",
+		"lint:fix": "bun lint --no-script --fix",
+		"format": "bun fmt --check --no-script",
+		"format:write": "bun fmt --no-script",
+		"check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+		"test": "bun test scripts packages/api/src apps/api/src apps/web/src",
+		"test:watch": "bun test --watch scripts packages/api/src apps/api/src apps/web/src",
+		"test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage scripts packages/api/src apps/api/src apps/web/src",
 		"test:macos": "bun run scripts/test-macos.ts",
 		"test:macos:live": "bun run scripts/test-macos.ts --live",
 		"typecheck": "bun run web:typecheck && bun run worker:typecheck && bun run api:typecheck && bun run scripts:typecheck",
-		"scripts:typecheck": "tsc --noEmit -p scripts/tsconfig.json",
+		"scripts:typecheck": "bun check --no-script -p scripts/tsconfig.json",
 		"deploy": "bun run build && bun run --cwd apps/api deploy",
 		"web:dev": "bun run --cwd apps/web dev",
 		"web:build": "bun run --cwd apps/web build",
@@ -39,21 +44,15 @@
 		"gate:secrets": "bun run scripts/gate-secrets.ts",
 		"gate:deps": "bun run scripts/gate-deps.ts",
 		"pre-push": "bun run scripts/pre-push.ts",
-		"prepare": "husky",
 		"release": "bun run scripts/release.ts",
 		"macos:dmg": "bash scripts/build-dmg.sh"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.11",
 		"@playwright/test": "1.66.0",
 		"@types/better-sqlite3": "9.6.0",
-		"@types/bun": "^1.4.5",
-		"@vitest/coverage-v8": "5.1.2",
+		"@types/bun": "1.5.0",
 		"better-sqlite3": "13.2.0",
-		"cf": "1.1.0",
-		"husky": "^9.1.7",
-		"typescript": "^7.0.2",
-		"vitest": "5.1.2"
+		"cf": "1.1.0"
 	},
 	"overrides": {
 		"ws": "^8.23.0",
@@ -77,9 +76,7 @@
 		"tailwind-merge": "^3.7.3"
 	},
 	"trustedDependencies": [
-		"@biomejs/biome",
 		"better-sqlite3",
-		"husky",
 		"workerd"
 	]
 }

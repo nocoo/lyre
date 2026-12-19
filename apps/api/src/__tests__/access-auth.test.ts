@@ -8,14 +8,16 @@
  * stub JWKS resolver, to lock down the "trust the header" regression.
  */
 
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWK, jwtVerify, SignJWT } from "jose";
-import { beforeEach, describe, expect, test } from "vitest";
+
 import { setupAnonCtx } from "../../../../packages/api/src/__tests__/_fixtures/runtime-context";
 import { makeUsersRepo } from "../../../../packages/api/src/db/repositories";
 import type { LyreEnv } from "../../../../packages/api/src/runtime/env";
 import type { Bindings, Variables } from "../bindings";
-import { type AccessVerifier, accessAuth } from "../middleware/access-auth";
+import { accessAuth, type AccessVerifier } from "../middleware/access-auth";
 
 const TEAM = "lyre-test";
 const AUD = "test-aud-tag";

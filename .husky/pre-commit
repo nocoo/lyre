@@ -1,2 +1,0 @@
-set -eu
-exec python3 -c 'import subprocess; exec(subprocess.check_output(["git", "show", ":scripts/pre-commit.py"]))'

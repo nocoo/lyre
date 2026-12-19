@@ -11,6 +11,7 @@
 import { makeDeviceTokensRepo, makeUsersRepo } from "@lyre/api/db/repositories";
 import { hashToken } from "@lyre/api/lib/api-auth";
 import type { MiddlewareHandler } from "hono";
+
 import type { Bindings, Variables } from "../bindings";
 
 export function bearerAuth(): MiddlewareHandler<{

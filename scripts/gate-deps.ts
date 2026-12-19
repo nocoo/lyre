@@ -8,6 +8,7 @@
  */
 
 import { resolve } from "node:path";
+
 import { spawn } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");

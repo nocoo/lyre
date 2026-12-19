@@ -6,6 +6,7 @@
  */
 
 import useSWR from "swr";
+
 import { apiJson } from "@/lib/api";
 
 export interface MeResponse {

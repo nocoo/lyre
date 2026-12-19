@@ -9,6 +9,7 @@ import {
 	updateBackySettingsHandler,
 } from "@lyre/api/handlers/settings-backy";
 import { Hono } from "hono";
+
 import type { Bindings, Variables } from "../../bindings";
 import { toResponse } from "../../lib/to-response";
 

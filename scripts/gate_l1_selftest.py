@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repeatable L1 gate self-test: web-lane negative probes, control, and timing.
 
-Uses a detached worktree, real bun/biome/vitest/gitleaks runners, and the same
+Uses a detached worktree, real bun/gitleaks runners, and the same
 snapshot wiring as scripts/pre-commit.py. Native xcodebuild probes are limited
 to gate unit tests (scripts/test_pre_commit.py) on non-macOS hosts.
 """
@@ -27,7 +27,6 @@ assert spec.loader is not None
 spec.loader.exec_module(gate)
 
 PROBE_TEST = ROOT / "packages/api/src/__tests__/l1-gate-probe.test.ts"
-VITEST_CONFIG = ROOT / "vitest.config.ts"
 UTILS_TS = ROOT / "apps/web/src/lib/utils.ts"
 
 
@@ -112,7 +111,7 @@ def invoke_web_lane(wt: Path) -> tuple[bool, int, str, list[str]]:
     original = gate.run
 
     def tracking_run(args, cwd, capture=False):
-        commands.append(str(args[0]))
+        commands.append(" ".join(map(str, args)))
         return original(args, cwd, capture=True)
 
     gate.run = tracking_run  # type: ignore[method-assign]
@@ -150,8 +149,9 @@ def run_probe(wt: Path, name: str, expected_reject: bool, setup) -> ProbeResult:
     ok, code, detail, commands = invoke_web_lane(wt)
     rejected = not ok
     if name == "early-failure-blocks-later":
-        rejected = not ok and "typecheck" not in commands
-        if ok or "typecheck" in commands:
+        has_typecheck = any("typecheck" in cmd for cmd in commands)
+        rejected = not ok and not has_typecheck
+        if ok or has_typecheck:
             detail = f"commands={commands} error={detail}"
     return ProbeResult(name, expected_reject, rejected, code, detail)
 
@@ -165,13 +165,14 @@ def read_coverage_summary() -> dict[str, str]:
     if proc.returncode != 0:
         raise RuntimeError("test:coverage failed during measurement")
     metrics = {}
-    for line in proc.stdout.splitlines():
+    output = proc.stdout + "\n" + proc.stderr
+    for line in output.splitlines():
         stripped = line.strip()
-        if stripped.startswith("Statements") or stripped.startswith("Branches") or stripped.startswith(
-            "Functions"
-        ) or stripped.startswith("Lines"):
-            key, _, rest = stripped.partition(":")
-            metrics[key] = rest.strip()
+        if stripped.startswith("All files"):
+            parts = [p.strip() for p in stripped.split("|")]
+            if len(parts) >= 3:
+                metrics["Functions"] = f"{parts[1]}%"
+                metrics["Lines"] = f"{parts[2]}%"
     return metrics
 
 
@@ -246,14 +247,13 @@ def missing_tool_rejects() -> bool:
 
 def build_probes() -> list[tuple[str, bool, callable]]:
     original_utils = UTILS_TS.read_text()
-    original_vitest = VITEST_CONFIG.read_text()
 
     def setup_ut_fail(wt: Path) -> None:
         stage_file(
             wt,
             PROBE_TEST.relative_to(ROOT),
             (
-                'import { describe, expect, it } from "vitest";\n\n'
+                'import { describe, expect, it } from "bun:test";\n\n'
                 'describe("l1 gate probe", () => {\n'
                 '\tit("fails", () => {\n'
                 "\t\texpect(1).toBe(2);\n"
@@ -262,10 +262,6 @@ def build_probes() -> list[tuple[str, bool, callable]]:
             ),
         )
 
-    def setup_coverage_branches(wt: Path) -> None:
-        text = original_vitest.replace("branches: 85", "branches: 100", 1)
-        stage_file(wt, VITEST_CONFIG.relative_to(ROOT), text)
-
     def setup_lint_error(wt: Path) -> None:
         stage_file(wt, UTILS_TS.relative_to(ROOT), f"{original_utils}\ndebugger;\n")
 
@@ -273,18 +269,22 @@ def build_probes() -> list[tuple[str, bool, callable]]:
         stage_file(
             wt,
             UTILS_TS.relative_to(ROOT),
-            f"{original_utils}\nlet l1_probe = 1\n",
+            f"{original_utils}\nlet l1_probe = 1;\n",
         )
 
     def setup_type_error(wt: Path) -> None:
-        stage_file(wt, UTILS_TS.relative_to(ROOT), f"{original_utils}\nconst l1TypeProbe: number = 'bad';\n")
+        stage_file(
+            wt,
+            UTILS_TS.relative_to(ROOT),
+            f'{original_utils}\nconst l1TypeProbe: number = "bad";\n',
+        )
 
     def setup_test_only(wt: Path) -> None:
         stage_file(
             wt,
             PROBE_TEST.relative_to(ROOT),
             (
-                'import { describe, expect, it } from "vitest";\n\n'
+                'import { describe, expect, it } from "bun:test";\n\n'
                 'describe.only("l1 gate probe", () => {\n'
                 '\tit("runs", () => {\n'
                 "\t\texpect(true).toBe(true);\n"
@@ -298,7 +298,7 @@ def build_probes() -> list[tuple[str, bool, callable]]:
             wt,
             PROBE_TEST.relative_to(ROOT),
             (
-                'import { describe, expect, it } from "vitest";\n\n'
+                'import { describe, expect, it } from "bun:test";\n\n'
                 'describe("l1 gate probe", () => {\n'
                 '\tit.skip("skipped", () => {\n'
                 "\t\texpect(true).toBe(true);\n"
@@ -316,12 +316,11 @@ def build_probes() -> list[tuple[str, bool, callable]]:
 
     return [
         ("ut-failure", True, setup_ut_fail),
-        ("coverage-branches-floor", True, setup_coverage_branches),
         ("lint-error", True, setup_lint_error),
         ("lint-warning", True, setup_lint_warning),
         ("type-error", True, setup_type_error),
-        ("vitest-only", True, setup_test_only),
-        ("vitest-skip", True, setup_test_skip),
+        ("bun-test-only", True, setup_test_only),
+        ("bun-test-skip", True, setup_test_skip),
         ("staged-bad-unstaged-good", True, setup_staged_bad_worktree_good),
         ("malformed-coverage-report", True, lambda wt: setup_missing_report(wt)),
         ("early-failure-blocks-later", True, setup_lint_error),
@@ -347,8 +346,8 @@ def main() -> int:
                 with tempfile.TemporaryDirectory(prefix="lyre-l1-malformed-") as temporary:
                     output = Path(temporary)
                     snapshot, _ = make_snapshot(wt, output)
-                    report_path = output / "tests.json"
-                    report_path.write_text("not-json")
+                    report_path = output / "tests.xml"
+                    report_path.write_text("not-xml")
                     try:
                         gate.check_tests(report_path)
                         report.probes.append(ProbeResult(name, True, False, 0, "accepted malformed report"))

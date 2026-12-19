@@ -12,10 +12,7 @@ export { type JobsRepo, makeJobsRepo } from "./jobs";
 export { makeRecordingsRepo, type RecordingsRepo } from "./recordings";
 export { makeSettingsRepo, type SettingsRepo } from "./settings";
 export { makeTagsRepo, type TagsRepo } from "./tags";
-export {
-	makeTranscriptionsRepo,
-	type TranscriptionsRepo,
-} from "./transcriptions";
+export { makeTranscriptionsRepo, type TranscriptionsRepo } from "./transcriptions";
 export { makeUsersRepo, type UsersRepo } from "./users";
 
 import type { LyreDb } from "../types";

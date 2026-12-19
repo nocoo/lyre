@@ -2,7 +2,8 @@
  * Tests for `handlers/search.ts`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { makeRepos } from "../../db/repositories";
 import { createRecordingHandler } from "../../handlers/recordings";
 import { searchHandler } from "../../handlers/search";

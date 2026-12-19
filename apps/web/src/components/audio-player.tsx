@@ -2,6 +2,7 @@ import { Button } from "@nocoo/basalt";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { Pause, Play, SkipBack, SkipForward } from "@nocoo/basalt/icons";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+
 import { CassettePlayer } from "@/components/cassette-player";
 import {
 	cyclePlaybackSpeed,
@@ -51,7 +52,6 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 	}, [durationSeconds, src]);
 
 	// Apply queued seek/rate/volume only when the audio element mounts with a src.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: src mount is the only intended trigger
 	useEffect(() => {
 		const audio = audioRef.current;
 		if (!src || !audio) return;
@@ -59,6 +59,7 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 		audio.playbackRate = speed;
 		audio.volume = volume;
 		audio.muted = isMuted;
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- src mount is the only intended trigger
 	}, [src]);
 
 	// Expose seekTo via ref

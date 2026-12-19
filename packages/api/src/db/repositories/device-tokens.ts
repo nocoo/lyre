@@ -6,6 +6,7 @@
  */
 
 import { and, eq } from "drizzle-orm";
+
 import { rowsAffected } from "../drivers/result";
 import { type DbDeviceToken, deviceTokens } from "../schema";
 import type { LyreDb } from "../types";

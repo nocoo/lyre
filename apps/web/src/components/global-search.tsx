@@ -10,6 +10,7 @@ import {
 import { Clock, FolderOpen, Mic } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
+
 import { formatDuration, formatRelativeTime } from "@/lib/recordings-list-vm";
 
 interface SearchResult {

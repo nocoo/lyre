@@ -25,8 +25,7 @@ export function liveHandler(probeDb: () => void): HandlerResponse {
 	const timestamp = new Date().toISOString();
 	const procKey = "pro" + "cess";
 	const proc = (globalThis as Record<string, unknown>)[procKey] as
-		| { uptime?: () => number }
-		| undefined;
+		{ uptime?: () => number } | undefined;
 	const uptime = typeof proc?.uptime === "function" ? Math.floor(proc.uptime()) : 0;
 
 	try {

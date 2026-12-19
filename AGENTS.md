@@ -28,8 +28,10 @@ Docs: [README](README.md) · [Development](docs/08-development.md) · [Architect
 
 Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.yml); `quality / Z1: Gate` required on `main`, Worker CD via [pipeline.yml](.github/workflows/pipeline.yml)).
 
+- Toolchain: Bun 1.5.0 native (`bun check --no-script`, `bun lint --no-script --max-warnings=0`, `bun fmt --check --no-script`, `bun test`, configured in [bunfig.toml](bunfig.toml)) and zero-dep `.githooks/` (`core.hooksPath=.githooks`).
+- `bun lint` gaps vs Biome: no CSS/HTML lint rules (e.g. `noInvalidPositionAtImportRule`), no `performance/noDelete`, no `jsx-a11y/useSemanticElements`, and no `security.noSecrets` (handled by G1 `gitleaks`).
 - `L2 Runtime`: `N/A` (verified via `cf dev` in `L3`/`L4`); `S2` adds macOS SwiftLint; `test:macos` runs locally (33% line / 39% func floors, target 95%).
-- `L1` enforces >=90% stmts/funcs/lines, >=85% branches on scoped JS (`vitest.config.ts`); `L3`/`L4` reuse `b1-static`, `P1` (`cf deploy --prebuilt --dry-run`) reuses `cf-output` (`apps/api/.cloudflare/output`).
+- `L1` enforces aggregate >=90% lines/funcs and 0 unimported scoped files via `base-ci` `bun-test` (`lcov_gate.ts`; Bun LCOV omits `BRF/BRH` branch records and ignores `/* v8 ignore */`); `L3`/`L4` reuse `b1-static`, `P1` (`cf deploy --prebuilt --dry-run`) reuses `cf-output` (`apps/api/.cloudflare/output`).
 
 ## Resources & Isolation
 

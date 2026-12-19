@@ -5,6 +5,7 @@
  */
 
 import type { LyreEnv } from "@lyre/api/runtime/env";
+
 import type { Bindings } from "../bindings";
 
 export function buildLyreEnv(env: Bindings): LyreEnv {

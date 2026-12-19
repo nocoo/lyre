@@ -7,7 +7,8 @@
  * fold combinations exercised here match the ones the route actually
  * sends: (neither), (prev only), (feedback only), (both).
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { buildSummaryPrompt, buildSummaryPromptWithFeedback } from "../../services/ai";
 
 describe("buildSummaryPrompt", () => {

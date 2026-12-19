@@ -5,7 +5,7 @@
  *   G2: gate:deps          (dependency vulnerability scan)
  *   G1: lint               (web + api lint)
  *   G1: typecheck          (web + worker + api)
- *   L1: test:coverage      (vitest unit + coverage)
+ *   L1: test:coverage      (bun test unit + coverage)
  *   L3: test:e2e           (cf dev --mode test, longest)  ← live
  *   macOS L1: xcodebuild test (LyreTests scheme)
  *   macOS G1: swiftlint    (--strict)
@@ -16,7 +16,8 @@
  */
 
 import { resolve } from "node:path";
-import { type Subprocess, spawn } from "bun";
+
+import { spawn, type Subprocess } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const MACOS_DIR = resolve(ROOT, "apps/macos");

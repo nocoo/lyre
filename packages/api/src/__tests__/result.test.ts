@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { rowsAffected } from "../db/drivers/result";
 
 describe("rowsAffected", () => {

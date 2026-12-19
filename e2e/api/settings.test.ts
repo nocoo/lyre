@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { del, get, head, json, post, put } from "./helpers";
 
 describe("settings/ai", () => {

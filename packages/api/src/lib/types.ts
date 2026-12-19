@@ -8,11 +8,7 @@
  * directly from `@lyre/api/contracts/*` when a narrower surface fits.
  */
 
-export {
-	JOB_STATUSES,
-	type JobStatus,
-	type TranscriptionJob,
-} from "../contracts/jobs";
+export { JOB_STATUSES, type JobStatus, type TranscriptionJob } from "../contracts/jobs";
 export {
 	type Folder,
 	type PaginatedResponse,

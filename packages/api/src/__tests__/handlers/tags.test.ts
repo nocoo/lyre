@@ -2,7 +2,8 @@
  * Tests for `handlers/tags.ts`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
 	createTagHandler,
 	deleteTagHandler,

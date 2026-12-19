@@ -28,6 +28,7 @@ import {
 	XCircle,
 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import { useSetBreadcrumbs } from "@/components/layout";
 import { Skeleton } from "@/components/skeleton";
 import { getTagColor } from "@/lib/badge-colors";

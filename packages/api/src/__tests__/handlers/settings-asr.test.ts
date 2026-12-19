@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import { getAsrSettingsHandler, updateAsrSettingsHandler } from "../../handlers/settings-asr";
 import { setupAnonCtx, setupAuthedCtx, testRepos } from "../_fixtures/runtime-context";
 

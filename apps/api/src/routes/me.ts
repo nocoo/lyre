@@ -1,5 +1,6 @@
 import { meHandler } from "@lyre/api/handlers/me";
 import { Hono } from "hono";
+
 import type { Bindings, Variables } from "../bindings";
 import { toResponse } from "../lib/to-response";
 

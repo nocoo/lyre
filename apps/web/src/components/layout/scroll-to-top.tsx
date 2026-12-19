@@ -1,5 +1,6 @@
 import { Button } from "@nocoo/basalt";
 import { Rocket } from "@nocoo/basalt/icons";
+
 import { cn } from "@/lib/utils";
 
 export function ScrollToTop({ visible, onClick }: { visible: boolean; onClick: () => void }) {

@@ -1,6 +1,8 @@
+import { describe, expect, it } from "bun:test";
+
 import type { TranscriptionJob } from "@lyre/api/contracts/jobs";
 import type { TranscriptionSentence } from "@lyre/api/contracts/recordings";
-import { describe, expect, it } from "vitest";
+
 import { findActiveSentenceIndex, toJobStatusVM, toSentenceVM } from "../lib/recording-detail-vm";
 
 describe("local transcription playback", () => {

@@ -45,17 +45,32 @@ class GateTests(unittest.TestCase):
 
     def test_empty_skipped_and_malformed_reports_reject(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "tests.json"
-            for report in ({"success": True, "numTotalTests": 0},
-                           {"success": True, "numTotalTests": 2, "numPendingTests": 1}):
-                path.write_text(json.dumps(report))
+            path = Path(directory) / "tests.xml"
+            for report in (
+                '<testsuites tests="0" failures="0" skipped="0" />',
+                '<testsuites tests="2" failures="1" skipped="0" />',
+                '<testsuites tests="2" failures="0" skipped="1" />',
+            ):
+                path.write_text(report)
                 with self.assertRaises(RuntimeError):
                     gate.check_tests(path)
             path.write_text("invalid")
             with self.assertRaises(ValueError):
                 gate.check_tests(path)
-            path.write_text(json.dumps({"success": True, "numTotalTests": 2}))
+            path.write_text('<testsuites tests="2" failures="0" skipped="0" />')
             gate.check_tests(path)
+
+    def test_lcov_floors_reject_independently(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "lcov.info"
+            path.write_text("LF:100\nLH:95\nFNF:20\nFNH:19\nend_of_record\n")
+            gate.check_lcov(path, 90, 90)
+            path.write_text("LF:100\nLH:89\nFNF:20\nFNH:20\nend_of_record\n")
+            with self.assertRaises(RuntimeError):
+                gate.check_lcov(path, 90, 90)
+            path.write_text("LF:100\nLH:95\nFNF:20\nFNH:17\nend_of_record\n")
+            with self.assertRaises(RuntimeError):
+                gate.check_lcov(path, 90, 90)
 
     def test_native_metrics_block_independently(self):
         target = {"name": "App", "coveredLines": 96, "executableLines": 100,

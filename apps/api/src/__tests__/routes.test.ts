@@ -8,7 +8,8 @@
  * `packages/api/src/__tests__/handlers/*`.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { buildAppWithCtx, setupAnonCtx, setupAuthedCtx } from "./_helpers";
 
 describe("worker routes — happy path", () => {
@@ -26,7 +27,11 @@ describe("worker routes — happy path", () => {
 		const app = buildAppWithCtx(ctx);
 		const res = await app.request("/api/me");
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as { email: string; name: string; avatarUrl: string | null };
+		const body = (await res.json()) as {
+			email: string;
+			name: string | null;
+			avatarUrl: string | null;
+		};
 		expect(body.email).toBe(user.email);
 		expect(body.name).toBe(user.name);
 		expect(body.avatarUrl).toBeNull();

@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { runBatch } from "../db/drivers/batch";
 
 interface RunSpy {
@@ -27,7 +28,7 @@ describe("runBatch", () => {
 		const a = spy();
 		const b = spy();
 		await runBatch(db, () => [a, b]);
-		expect(received).toEqual([a, b]);
+		expect<unknown[] | null>(received).toEqual([a, b]);
 		// D1 path delegates execution to .batch — individual .run() not invoked.
 		expect(a.ran).toBe(false);
 		expect(b.ran).toBe(false);

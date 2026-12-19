@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 
 DEADLINE = time.monotonic() + 480
 ENV = {key: value for key, value in os.environ.items() if key in (
@@ -80,11 +81,43 @@ def link_dependencies(source, target, root, snapshot):
 
 
 def check_tests(path):
-    report = json.loads(path.read_text())
-    if not report.get("success") or not report.get("numTotalTests"):
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as error:
+        raise ValueError(f"Malformed JUnit test report: {error}") from error
+    tests = int(root.attrib.get("tests", "0"))
+    failures = int(root.attrib.get("failures", "0"))
+    errors = int(root.attrib.get("errors", "0"))
+    skipped = int(root.attrib.get("skipped", "0"))
+    if tests <= 0 or failures or errors:
         raise RuntimeError("Missing successful nonempty unit-test report")
-    if report.get("numPendingTests", 0) or report.get("numTodoTests", 0):
+    if skipped:
         raise RuntimeError("Required unit tests were skipped")
+
+
+def check_lcov(path, line_floor, function_floor):
+    if not path.is_file():
+        raise RuntimeError(f"Missing LCOV report: {path}")
+    lf = lh = fnf = fnh = 0
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("LF:"):
+            lf += int(line[3:] or 0)
+        elif line.startswith("LH:"):
+            lh += int(line[3:] or 0)
+        elif line.startswith("FNF:"):
+            fnf += int(line[4:] or 0)
+        elif line.startswith("FNH:"):
+            fnh += int(line[4:] or 0)
+    if lf <= 0 or fnf <= 0:
+        raise RuntimeError("Empty LCOV coverage report")
+    lines_pct = 100 * lh / lf
+    funcs_pct = 100 * fnh / fnf
+    if lines_pct < line_floor or funcs_pct < function_floor:
+        raise RuntimeError(
+            f"Aggregate coverage below floor: lines={lines_pct:.2f}% (min {line_floor}%), "
+            f"functions={funcs_pct:.2f}% (min {function_floor}%)"
+        )
 
 
 def check_native(path, target_name, line_floor, function_floor):
@@ -144,14 +177,16 @@ WEB_TOOLS = ("git", "bun", "node", "gitleaks")
 
 
 def checks_web(root, snapshot, output):
-    run(["gitleaks", "protect", "--staged", "--no-banner",
+    run(["gitleaks", "git", "--staged", "--no-banner", "--redact",
          "--config", str(snapshot / ".gitleaks.toml")], root)
-    run(["bun", "run", "lint"], snapshot)
+    run(["bun", "fmt", "--check", "--no-script"], snapshot)
+    run(["bun", "lint", "--no-script", "--max-warnings=0"], snapshot)
     run(["bun", "run", "typecheck"], snapshot)
-    report = output / "tests.json"
-    run(["bun", "run", "test:coverage", "--allowOnly=false", "--reporter=default",
-         "--reporter=json", f"--outputFile={report}"], snapshot)
+    report = output / "tests.xml"
+    run(["bun", "run", "test:coverage", "--reporter=junit",
+         f"--reporter-outfile={report}"], snapshot)
     check_tests(report)
+    check_lcov(snapshot / "coverage/lcov.info", 90, 90)
 
 
 def checks_native(snapshot, output):

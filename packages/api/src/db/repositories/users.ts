@@ -6,6 +6,7 @@
  */
 
 import { eq } from "drizzle-orm";
+
 import { rowsAffected } from "../drivers/result";
 import { type DbUser, users } from "../schema";
 import type { LyreDb } from "../types";

@@ -10,13 +10,15 @@ import {
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
 	AppMain,
-	AppSkipLink,
 	AppShell as BasaltAppShell,
+	AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useLocationPathname } from "@/lib/router-compat";
+
 import { BreadcrumbsProvider, useBreadcrumbs } from "./breadcrumbs-context";
 import { MobileNavCloseProvider } from "./mobile-nav-close";
 import { ScrollToTop } from "./scroll-to-top";

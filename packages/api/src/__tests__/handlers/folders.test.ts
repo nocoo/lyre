@@ -2,7 +2,8 @@
  * Tests for `handlers/folders.ts`.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
+
 import {
 	createFolderHandler,
 	deleteFolderHandler,

@@ -1,5 +1,6 @@
 import { dashboardHandler } from "@lyre/api/handlers/dashboard";
 import { Hono } from "hono";
+
 import type { Bindings, Variables } from "../bindings";
 import { toResponse } from "../lib/to-response";
 

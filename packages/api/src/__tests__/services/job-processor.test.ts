@@ -16,8 +16,10 @@
  * of blocking the return.
  */
 
+import { describe, expect, it } from "bun:test";
+
 import type { generateText } from "ai";
-import { describe, expect, it } from "vitest";
+
 import { makeSettingsRepo } from "../../db/repositories";
 import type {
 	AsrPollResponse,

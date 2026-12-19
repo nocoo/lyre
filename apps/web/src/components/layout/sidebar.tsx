@@ -24,12 +24,14 @@ import { useSidebar } from "@nocoo/basalt/components/sidebar";
 import { Bot, HardDrive, Key, LayoutDashboard, Mic, Settings } from "@nocoo/basalt/icons";
 import { useCallback } from "react";
 import { useNavigate } from "react-router";
+
 import { GlobalSearch } from "@/components/global-search";
 import { useSession } from "@/hooks/use-me";
 import { ACCESS_LOGOUT_URL } from "@/lib/access";
 import { useLocationPathname } from "@/lib/router-compat";
 import { cn, getAvatarColor } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
+
 import { FolderSidebar, FolderSidebarCollapsed } from "./folder-sidebar";
 import { useMobileNavClose } from "./mobile-nav-close";
 

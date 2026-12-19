@@ -1,4 +1,4 @@
-import { CHART_COLORS, chart, chartAxis } from "@lyre/api/lib/palette";
+import { chart, CHART_COLORS, chartAxis } from "@lyre/api/lib/palette";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
 import { Clock, Database, Files, FileWarning, HardDrive, Mic } from "@nocoo/basalt/icons";
@@ -17,6 +17,7 @@ import {
 	XAxis,
 	YAxis,
 } from "recharts";
+
 import { ChartCardSkeleton } from "@/components/chart-card-skeleton";
 import { StatCardSkeleton } from "@/components/stat-card-skeleton";
 
@@ -26,6 +27,7 @@ function chartColor(index: number): string {
 }
 
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+
 import {
 	buildOssStatCards,
 	buildRecordingStatCards,

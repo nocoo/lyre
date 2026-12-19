@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { get, json } from "./helpers";
 
 describe("GET /api/live", () => {

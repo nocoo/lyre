@@ -18,6 +18,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
 import type { Subprocess } from "bun";
 
 const ROOT = resolve(import.meta.dirname, "..");
@@ -162,7 +163,7 @@ async function main(): Promise<void> {
 	await ensureStaticAssets();
 	await applySchema();
 	const server = spawnDevServer();
-	let testExitCode = 1;
+	let testExitCode: number;
 
 	try {
 		await waitForServer();

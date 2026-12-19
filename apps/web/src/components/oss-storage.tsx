@@ -35,6 +35,7 @@ import {
 	User,
 } from "@nocoo/basalt/icons";
 import { Fragment, useCallback, useEffect, useState } from "react";
+
 import { Skeleton } from "@/components/skeleton";
 import { StatCardSkeleton } from "@/components/stat-card-skeleton";
 import { cn } from "@/lib/utils";

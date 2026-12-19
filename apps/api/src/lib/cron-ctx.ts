@@ -5,6 +5,7 @@
  */
 
 import type { RuntimeContext } from "@lyre/api/runtime/context";
+
 import type { Bindings } from "../bindings";
 import { openD1 } from "./d1";
 import { buildLyreEnv } from "./env";

@@ -9,8 +9,10 @@
  * `c.env`, mirroring how Cloudflare Workers binds vars in production.
  */
 
+import { describe, expect, test } from "bun:test";
+
 import { Hono } from "hono";
-import { describe, expect, test } from "vitest";
+
 import type { Bindings, Variables } from "../bindings";
 import { csrfGuard } from "../middleware/csrf-guard";
 

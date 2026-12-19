@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { get } from "./helpers";
 
 describe("search endpoint", () => {
