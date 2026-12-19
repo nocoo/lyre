@@ -144,7 +144,7 @@ async function waitForServer(): Promise<void> {
 async function runTests(): Promise<number> {
 	console.log("\nStep 4: Running E2E tests...\n");
 
-	const proc = Bun.spawn(["bun", "test", "--timeout", "15000", "e2e/api/"], {
+	const proc = Bun.spawn(["bun", "test", "--config=/dev/null", "--timeout", "15000", "e2e/api/"], {
 		cwd: ROOT,
 		stdout: "inherit",
 		stderr: "inherit",
