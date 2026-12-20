@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.12 (2026-12-20)
+
+### Changed
+
+- Upgrade `@nocoo/basalt` from `^3.6.3` to `^3.7.0`, adopt `SidebarDrawer`, `SidebarSearch` `registerShortcut`, and structured `SidebarItem` including folder actions (`6cc108d`).
+
+This release publishes Web/Worker changes only; macOS `project.yml` stays at `2.1.8`.
+
 ## v2.1.11 (2026-12-19)
 
 ### Changed
