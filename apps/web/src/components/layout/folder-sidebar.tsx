@@ -22,12 +22,9 @@ import {
 	DropdownMenuTrigger,
 	Input,
 	Label,
-	SidebarIconItem,
 	SidebarItem,
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
 } from "@nocoo/basalt";
+import { useSidebar } from "@nocoo/basalt/components/sidebar";
 import {
 	Archive,
 	Bookmark,
@@ -124,16 +121,17 @@ function FolderItem({
 	onDelete: (folder: Folder) => void;
 }) {
 	return (
-		<div className="group relative">
-			<SidebarItem active={isActive} onClick={onSelect}>
-				{renderFolderIcon(isActive ? "folder-open" : folder.icon)}
-				<span className="flex-1 truncate text-left">{folder.name}</span>
-			</SidebarItem>
-			<div className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100">
+		<SidebarItem
+			icon={renderFolderIcon(isActive ? "folder-open" : folder.icon)}
+			label={folder.name}
+			active={isActive}
+			onClick={onSelect}
+			actions={
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<button
 							type="button"
+							aria-label={`Actions for ${folder.name}`}
 							className="flex h-6 w-6 items-center justify-center rounded-md text-basalt-muted-foreground transition-colors hover:bg-basalt-accent hover:text-basalt-foreground"
 							onClick={(e) => e.stopPropagation()}
 						>
@@ -151,8 +149,8 @@ function FolderItem({
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
-			</div>
-		</div>
+			}
+		/>
 	);
 }
 
@@ -294,6 +292,7 @@ export function FolderSidebar() {
 	const navigate = useNavigate();
 	const pathname = useLocationPathname();
 	const [searchParams] = useSearchParams();
+	const { railCollapsed } = useSidebar();
 	const folderParam = searchParams.get("folder");
 	const isRecordingsPage = isRecordingsPath(pathname);
 
@@ -399,20 +398,25 @@ export function FolderSidebar() {
 		await fetchFolders();
 	};
 
+	if (railCollapsed && !isRecordingsPage) {
+		return null;
+	}
+
 	return (
 		<>
 			<SidebarItem
+				icon={<Mic className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+				label="All Recordings"
 				active={isRecordingsPage && folderParam === null}
 				onClick={() => handleFolderSelect(null)}
-			>
-				<Mic className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-				<span className="truncate">All Recordings</span>
-			</SidebarItem>
+			/>
 
-			<SidebarItem active={folderParam === "unfiled"} onClick={() => handleFolderSelect("unfiled")}>
-				<Inbox className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-				<span className="truncate">Unfiled</span>
-			</SidebarItem>
+			<SidebarItem
+				icon={<Inbox className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+				label="Unfiled"
+				active={folderParam === "unfiled"}
+				onClick={() => handleFolderSelect("unfiled")}
+			/>
 
 			{/* Dynamic folders */}
 			{folders.map((folder) => (
@@ -426,10 +430,13 @@ export function FolderSidebar() {
 				/>
 			))}
 
-			<SidebarItem onClick={handleCreate}>
-				<FolderPlus className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-				<span className="truncate">New Folder</span>
-			</SidebarItem>
+			{!railCollapsed ? (
+				<SidebarItem
+					icon={<FolderPlus className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+					label="New Folder"
+					onClick={handleCreate}
+				/>
+			) : null}
 
 			{/* Dialogs */}
 			<FolderDialog
@@ -444,100 +451,6 @@ export function FolderSidebar() {
 				folder={deletingFolder}
 				onConfirm={handleDeleteConfirm}
 			/>
-		</>
-	);
-}
-
-// ── Collapsed: icon-only folder list ──
-
-export function FolderSidebarCollapsed() {
-	const closeMobileNav = useMobileNavClose();
-	const navigate = useNavigate();
-	const pathname = useLocationPathname();
-	const [searchParams] = useSearchParams();
-	const folderParam = searchParams.get("folder");
-	const isRecordingsPage = isRecordingsPath(pathname);
-
-	const [folders, setFolders] = useState<Folder[]>([]);
-
-	useEffect(() => {
-		let cancelled = false;
-		(async () => {
-			try {
-				const res = await fetch("/api/folders");
-				if (res.ok && !cancelled) {
-					const data = (await res.json()) as { items: Folder[] };
-					setFolders(data.items);
-				}
-			} catch {
-				// silently ignore
-			}
-		})();
-		return () => {
-			cancelled = true;
-		};
-	}, []);
-
-	const handleFolderSelect = (folderId: string | null) => {
-		const params = new URLSearchParams(searchParams.toString());
-		if (folderId === null) {
-			params.delete("folder");
-		} else {
-			params.set("folder", folderId);
-		}
-		const query = params.toString();
-		closeMobileNav?.();
-		navigate(`/recordings${query ? `?${query}` : ""}`);
-	};
-
-	return (
-		<>
-			<Tooltip delayDuration={0}>
-				<TooltipTrigger asChild>
-					<SidebarIconItem
-						active={isRecordingsPage && folderParam === null}
-						aria-label="All Recordings"
-						onClick={() => handleFolderSelect(null)}
-					>
-						<Mic className="h-4 w-4" strokeWidth={1.5} />
-					</SidebarIconItem>
-				</TooltipTrigger>
-				<TooltipContent side="right" sideOffset={8}>
-					All Recordings
-				</TooltipContent>
-			</Tooltip>
-
-			<Tooltip delayDuration={0}>
-				<TooltipTrigger asChild>
-					<SidebarIconItem
-						active={folderParam === "unfiled"}
-						aria-label="Unfiled"
-						onClick={() => handleFolderSelect("unfiled")}
-					>
-						<Inbox className="h-4 w-4" strokeWidth={1.5} />
-					</SidebarIconItem>
-				</TooltipTrigger>
-				<TooltipContent side="right" sideOffset={8}>
-					Unfiled
-				</TooltipContent>
-			</Tooltip>
-
-			{folders.map((folder) => (
-				<Tooltip key={folder.id} delayDuration={0}>
-					<TooltipTrigger asChild>
-						<SidebarIconItem
-							active={folderParam === folder.id}
-							aria-label={folder.name}
-							onClick={() => handleFolderSelect(folder.id)}
-						>
-							{renderFolderIcon(folderParam === folder.id ? "folder-open" : folder.icon, "h-4 w-4")}
-						</SidebarIconItem>
-					</TooltipTrigger>
-					<TooltipContent side="right" sideOffset={8}>
-						{folder.name}
-					</TooltipContent>
-				</Tooltip>
-			))}
 		</>
 	);
 }

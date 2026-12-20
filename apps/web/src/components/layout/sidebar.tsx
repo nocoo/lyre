@@ -9,20 +9,16 @@ import {
 	SidebarFooter,
 	SidebarGroup,
 	SidebarHeader,
-	SidebarIconItem,
 	SidebarItem,
 	SidebarNav,
 	SidebarProvider,
 	SidebarSearch,
 	SidebarToggle,
 	SidebarUser,
-	Tooltip,
-	TooltipContent,
-	TooltipTrigger,
 } from "@nocoo/basalt";
 import { useSidebar } from "@nocoo/basalt/components/sidebar";
 import { Bot, HardDrive, Key, LayoutDashboard, Mic, Settings } from "@nocoo/basalt/icons";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { GlobalSearch } from "@/components/global-search";
@@ -32,7 +28,7 @@ import { useLocationPathname } from "@/lib/router-compat";
 import { cn, getAvatarColor } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
 
-import { FolderSidebar, FolderSidebarCollapsed } from "./folder-sidebar";
+import { FolderSidebar } from "./folder-sidebar";
 import { useMobileNavClose } from "./mobile-nav-close";
 
 const settingsItems = [
@@ -42,21 +38,11 @@ const settingsItems = [
 	{ href: "/settings/storage", label: "Storage", icon: HardDrive, exact: false },
 ];
 
-function openSearch() {
-	document.dispatchEvent(
-		new KeyboardEvent("keydown", {
-			key: "k",
-			metaKey: true,
-			bubbles: true,
-		}),
-	);
-}
-
 function AppSidebarNav() {
 	const pathname = useLocationPathname();
 	const navigate = useNavigate();
 	const closeMobileNav = useMobileNavClose();
-	const { collapsed } = useSidebar();
+	const { railCollapsed } = useSidebar();
 	const isRecordingsPage = isRecordingsPath(pathname);
 
 	const go = useCallback(
@@ -67,82 +53,36 @@ function AppSidebarNav() {
 		[closeMobileNav, navigate],
 	);
 
-	if (collapsed) {
-		return (
-			<>
-				<Tooltip delayDuration={0}>
-					<TooltipTrigger asChild>
-						<SidebarIconItem
-							active={pathname === "/"}
-							aria-label="Dashboard"
-							onClick={() => go("/")}
-						>
-							<LayoutDashboard className="h-4 w-4" strokeWidth={1.5} />
-						</SidebarIconItem>
-					</TooltipTrigger>
-					<TooltipContent side="right" sideOffset={8}>
-						Dashboard
-					</TooltipContent>
-				</Tooltip>
-				<Tooltip delayDuration={0}>
-					<TooltipTrigger asChild>
-						<SidebarIconItem
-							active={isRecordingsPage}
-							aria-label="Recordings"
-							onClick={() => go("/recordings")}
-						>
-							<Mic className="h-4 w-4" strokeWidth={1.5} />
-						</SidebarIconItem>
-					</TooltipTrigger>
-					<TooltipContent side="right" sideOffset={8}>
-						Recordings
-					</TooltipContent>
-				</Tooltip>
-				{isRecordingsPage && <FolderSidebarCollapsed />}
-				{settingsItems.map((item) => {
-					const isActive = isNavItemActive(item, pathname);
-					return (
-						<Tooltip key={item.href} delayDuration={0}>
-							<TooltipTrigger asChild>
-								<SidebarIconItem
-									active={isActive}
-									aria-label={item.label}
-									onClick={() => go(item.href)}
-								>
-									<item.icon className="h-4 w-4" strokeWidth={1.5} />
-								</SidebarIconItem>
-							</TooltipTrigger>
-							<TooltipContent side="right" sideOffset={8}>
-								{item.label}
-							</TooltipContent>
-						</Tooltip>
-					);
-				})}
-			</>
-		);
-	}
-
 	return (
 		<>
 			<SidebarGroup label="General">
-				<SidebarItem active={pathname === "/"} onClick={() => go("/")}>
-					<LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-					<span className="flex-1 truncate text-left">Dashboard</span>
-				</SidebarItem>
+				<SidebarItem
+					icon={<LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+					label="Dashboard"
+					active={pathname === "/"}
+					onClick={() => go("/")}
+				/>
 			</SidebarGroup>
 			<SidebarGroup label="Recordings">
+				{railCollapsed ? (
+					<SidebarItem
+						icon={<Mic className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+						label="Recordings"
+						active={isRecordingsPage}
+						onClick={() => go("/recordings")}
+					/>
+				) : null}
 				<FolderSidebar />
 			</SidebarGroup>
 			<SidebarGroup label="Settings">
 				{settingsItems.map((item) => (
 					<SidebarItem
 						key={item.href}
+						icon={<item.icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />}
+						label={item.label}
 						active={isNavItemActive(item, pathname)}
 						onClick={() => go(item.href)}
-					>
-						<item.icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-						<span className="flex-1 truncate text-left">{item.label}</span>
-					</SidebarItem>
+					/>
 				))}
 			</SidebarGroup>
 		</>
@@ -176,6 +116,7 @@ function AppSidebarFooter() {
 
 function AppSidebarChrome({ dismissDrawer }: { dismissDrawer?: () => void }) {
 	const closeMobileNav = useMobileNavClose();
+	const [searchOpen, setSearchOpen] = useState(false);
 
 	return (
 		<Sidebar resizable={!dismissDrawer}>
@@ -203,7 +144,11 @@ function AppSidebarChrome({ dismissDrawer }: { dismissDrawer?: () => void }) {
 				/>
 			</SidebarHeader>
 			<SidebarNav>
-				<SidebarSearch onClick={openSearch} shortcut="⌘K">
+				<SidebarSearch
+					onClick={() => setSearchOpen((prev) => !prev)}
+					shortcut="⌘K"
+					registerShortcut
+				>
 					Search
 				</SidebarSearch>
 				<AppSidebarNav />
@@ -211,7 +156,7 @@ function AppSidebarChrome({ dismissDrawer }: { dismissDrawer?: () => void }) {
 			<SidebarFooter>
 				<AppSidebarFooter />
 			</SidebarFooter>
-			<GlobalSearch />
+			<GlobalSearch open={searchOpen} onOpenChange={setSearchOpen} />
 		</Sidebar>
 	);
 }

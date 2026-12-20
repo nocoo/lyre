@@ -30,24 +30,17 @@ interface SearchResult {
  * Renders as a CommandPalette overlay — no visible trigger element.
  * The sidebar dispatches the keydown event to open this.
  */
-export function GlobalSearch() {
+export function GlobalSearch({
+	open,
+	onOpenChange,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
 	const navigate = useNavigate();
-	const [open, setOpen] = useState(false);
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState<SearchResult[]>([]);
 	const [loading, setLoading] = useState(false);
-
-	// Keyboard shortcut: Cmd+K / Ctrl+K
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-				e.preventDefault();
-				setOpen((prev) => !prev);
-			}
-		};
-		document.addEventListener("keydown", handleKeyDown);
-		return () => document.removeEventListener("keydown", handleKeyDown);
-	}, []);
 
 	// Debounced search
 	useEffect(() => {
@@ -82,11 +75,11 @@ export function GlobalSearch() {
 
 	const handleSelect = useCallback(
 		(id: string) => {
-			setOpen(false);
+			onOpenChange(false);
 			setQuery("");
 			navigate(`/recordings/${id}`);
 		},
-		[navigate],
+		[navigate, onOpenChange],
 	);
 
 	// Reset state when dialog closes
@@ -98,7 +91,7 @@ export function GlobalSearch() {
 	}, [open]);
 
 	return (
-		<CommandPalette open={open} onOpenChange={setOpen}>
+		<CommandPalette open={open} onOpenChange={onOpenChange}>
 			<CommandInput placeholder="Search recordings..." value={query} onValueChange={setQuery} />
 			<CommandList>
 				{loading && (
