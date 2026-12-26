@@ -14,6 +14,7 @@ import {
 	Input,
 	Label,
 } from "@nocoo/basalt";
+import { Progress } from "@nocoo/basalt/components/progress";
 import { AlertCircle, Check, FileAudio, Loader2, Upload, X } from "@nocoo/basalt/icons";
 import { type ChangeEvent, type DragEvent, useCallback, useRef, useState } from "react";
 
@@ -385,23 +386,22 @@ export function UploadDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="grid gap-4 py-2">
+				<div className="grid gap-4">
 					{/* File picker */}
 					<div className="grid gap-2">
 						<Label htmlFor="audio-file">Audio File</Label>
 						{!file ? (
-							<button
-								type="button"
+							<Button
+								variant="outline"
+								size="tile"
 								onClick={() => fileInputRef.current?.click()}
 								onDragEnter={handleDragEnter}
 								onDragOver={handleDragOver}
 								onDragLeave={handleDragLeave}
 								onDrop={handleDrop}
 								className={cn(
-									"flex h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed transition-colors",
-									dragging
-										? "border-basalt-primary bg-basalt-primary/5 text-basalt-primary"
-										: "border-basalt-border hover:bg-basalt-accent hover:text-basalt-accent-foreground",
+									"h-24 w-full border-dashed",
+									dragging && "border-basalt-primary bg-basalt-selected text-basalt-primary",
 								)}
 							>
 								<Upload
@@ -418,9 +418,9 @@ export function UploadDialog({
 								>
 									{dragging ? "Drop to add audio file" : "Click or drop an audio file here"}
 								</span>
-							</button>
+							</Button>
 						) : (
-							<div className="border-basalt-border flex items-center gap-3 rounded-lg border p-3">
+							<div className="border-basalt-border flex items-center gap-3 rounded-basalt-md border p-3">
 								<FileAudio className="text-basalt-primary h-8 w-8 shrink-0" />
 								<div className="min-w-0 flex-1">
 									<p className="truncate text-sm font-medium">{file.name}</p>
@@ -429,18 +429,19 @@ export function UploadDialog({
 									</p>
 								</div>
 								{(state === "selected" || state === "error") && (
-									<button
-										type="button"
+									<Button
+										variant="ghost"
+										size="icon-sm"
 										aria-label="Remove audio file"
 										onClick={reset}
-										className="text-basalt-muted-foreground hover:text-basalt-foreground shrink-0"
+										className="shrink-0"
 									>
 										<X className="h-4 w-4" />
-									</button>
+									</Button>
 								)}
 							</div>
 						)}
-						<input
+						<Input
 							ref={fileInputRef}
 							type="file"
 							id="audio-file"
@@ -508,20 +509,13 @@ export function UploadDialog({
 										`${formatFileSize(progress.loaded)} / ${formatFileSize(progress.total)}`}
 								</span>
 							</div>
-							<div className="bg-basalt-secondary h-2 overflow-hidden rounded-full">
-								<div
-									className="bg-basalt-primary h-full transition-all duration-300"
-									style={{
-										width: state === "creating" ? "100%" : `${progress.percentage}%`,
-									}}
-								/>
-							</div>
+							<Progress value={state === "creating" ? 100 : progress.percentage} />
 						</div>
 					)}
 
 					{/* Success */}
 					{state === "done" && (
-						<div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+						<div className="flex items-center gap-2 text-sm text-basalt-success">
 							<Check className="h-4 w-4" />
 							<span>Upload complete!</span>
 						</div>
@@ -529,7 +523,7 @@ export function UploadDialog({
 
 					{/* Error */}
 					{state === "error" && (
-						<div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
+						<div className="flex items-center gap-2 text-sm text-basalt-danger">
 							<AlertCircle className="h-4 w-4" />
 							<span>{errorMessage}</span>
 						</div>
@@ -554,17 +548,17 @@ export function UploadDialog({
 					>
 						{state === "uploading" || state === "creating" ? (
 							<>
-								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+								<Loader2 className="h-4 w-4 animate-spin" />
 								{state === "uploading" ? "Uploading..." : "Saving..."}
 							</>
 						) : state === "done" ? (
 							<>
-								<Check className="mr-2 h-4 w-4" />
+								<Check className="h-4 w-4" />
 								Done
 							</>
 						) : (
 							<>
-								<Upload className="mr-2 h-4 w-4" />
+								<Upload className="h-4 w-4" />
 								{state === "error" ? "Retry upload" : "Upload"}
 							</>
 						)}

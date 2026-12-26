@@ -6,12 +6,19 @@ import {
 	CUSTOM_PROVIDER_INFO,
 	type SdkType,
 } from "@lyre/api/contracts/ai";
-import { Badge, Button, Input, Label } from "@nocoo/basalt";
+import { Badge, Button, Input, Label, Switch } from "@nocoo/basalt";
+import { Field } from "@nocoo/basalt/components/field";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@nocoo/basalt/components/select";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Bot, Check, Loader2, Plug, Save, X } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
-
-import { Skeleton } from "@/components/skeleton";
 
 interface AiSettings {
 	provider: AiProvider | "";
@@ -28,6 +35,8 @@ type TestStatus = "idle" | "testing" | "success" | "error";
 
 /** Special value used in the model dropdown to indicate custom input. */
 const CUSTOM_MODEL_VALUE = "__custom__";
+const NONE_PROVIDER_VALUE = "__none__";
+const DEFAULT_AUTH_VALUE = "__default__";
 
 export function AiSettingsSection() {
 	const [settings, setSettings] = useState<AiSettings>({
@@ -155,7 +164,7 @@ export function AiSettingsSection() {
 
 	/** Handle provider change — reset model to first preset or empty. */
 	const handleProviderChange = useCallback((value: string) => {
-		const provider = value as AiProvider | "";
+		const provider = (value === NONE_PROVIDER_VALUE ? "" : value) as AiProvider | "";
 		setTestStatus("idle");
 		setIsCustomModel(false);
 		setCustomModelInput("");
@@ -207,34 +216,34 @@ export function AiSettingsSection() {
 
 	if (!loaded) {
 		return (
-			<LayerCard className="p-5 h-full">
+			<LayerCard className="h-full">
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton className="h-9 w-9 rounded-lg" />
-					<div className="space-y-1.5">
-						<Skeleton className="h-4 w-32" />
-						<Skeleton className="h-3 w-56" />
+					<Skeleton variant="block" width={36} height={36} />
+					<div className="space-y-2">
+						<Skeleton width={128} height={16} />
+						<Skeleton width={224} height={12} />
 					</div>
 				</div>
 				<div className="grid gap-4 sm:grid-cols-2">
 					{Array.from({ length: 4 }, (_, i) => `ai-field-${i}`).map((key) => (
-						<div key={key} className="space-y-1.5">
-							<Skeleton className="h-3 w-16" />
-							<Skeleton className="h-9 w-full rounded-md" />
+						<div key={key} className="space-y-2">
+							<Skeleton width={64} height={12} />
+							<Skeleton variant="block" height={36} />
 						</div>
 					))}
 				</div>
 				<div className="mt-4 flex items-center gap-2">
-					<Skeleton className="h-8 w-20 rounded-md" />
-					<Skeleton className="h-8 w-32 rounded-md" />
+					<Skeleton variant="block" width={80} height={32} />
+					<Skeleton variant="block" width={128} height={32} />
 				</div>
 			</LayerCard>
 		);
 	}
 
 	return (
-		<LayerCard className="p-5 h-full">
+		<LayerCard className="h-full">
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<Bot className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div>
@@ -247,46 +256,58 @@ export function AiSettingsSection() {
 
 			<div className="grid gap-4 sm:grid-cols-2">
 				{/* Provider */}
-				<div>
-					<Label className="text-sm">Provider</Label>
-					<select
-						value={settings.provider}
-						onChange={(e) => handleProviderChange(e.target.value)}
-						className="mt-1 h-9 w-full rounded-md border border-basalt-border bg-basalt-control px-3 pr-8 text-sm"
-					>
-						<option value="">Select a provider...</option>
+				<Select
+					value={settings.provider || NONE_PROVIDER_VALUE}
+					onValueChange={handleProviderChange}
+				>
+					<Field label="Provider" htmlFor="ai-provider">
+						<SelectTrigger id="ai-provider" className="w-full">
+							<SelectValue placeholder="Select a provider..." />
+						</SelectTrigger>
+					</Field>
+					<SelectContent>
+						<SelectItem value={NONE_PROVIDER_VALUE}>Select a provider...</SelectItem>
 						{ALL_PROVIDER_IDS.map((id) => {
 							const label =
 								id === "custom" ? CUSTOM_PROVIDER_INFO.label : (AI_PROVIDERS[id]?.label ?? id);
 							return (
-								<option key={id} value={id}>
+								<SelectItem key={id} value={id}>
 									{label}
-								</option>
+								</SelectItem>
 							);
 						})}
-					</select>
-				</div>
+					</SelectContent>
+				</Select>
 
 				{/* Model — dropdown with presets + custom option (built-in providers) */}
-				{!isCustomProvider && (
-					<div>
-						<Label className="text-sm">Model</Label>
-						{presetModels.length > 0 && !isCustomModel ? (
-							<select
-								value={presetModels.includes(settings.model) ? settings.model : CUSTOM_MODEL_VALUE}
-								onChange={(e) => handleModelSelect(e.target.value)}
-								className="mt-1 h-9 w-full rounded-md border border-basalt-border bg-basalt-control px-3 pr-8 text-sm"
-							>
+				{!isCustomProvider &&
+					(presetModels.length > 0 && !isCustomModel ? (
+						<Select
+							value={presetModels.includes(settings.model) ? settings.model : CUSTOM_MODEL_VALUE}
+							onValueChange={handleModelSelect}
+						>
+							<Field label="Model" htmlFor="ai-model">
+								<SelectTrigger id="ai-model" className="w-full">
+									<SelectValue />
+								</SelectTrigger>
+							</Field>
+							<SelectContent>
 								{presetModels.map((m) => (
-									<option key={m} value={m}>
+									<SelectItem key={m} value={m}>
 										{m}
-									</option>
+									</SelectItem>
 								))}
-								<option value={CUSTOM_MODEL_VALUE}>Custom model...</option>
-							</select>
-						) : presetModels.length > 0 && isCustomModel ? (
-							<div className="mt-1 flex gap-1">
+								<SelectItem value={CUSTOM_MODEL_VALUE}>Custom model...</SelectItem>
+							</SelectContent>
+						</Select>
+					) : presetModels.length > 0 && isCustomModel ? (
+						<div className="space-y-2">
+							<Label htmlFor="ai-custom-model" className="text-sm">
+								Model
+							</Label>
+							<div className="flex gap-1">
 								<Input
+									id="ai-custom-model"
 									value={customModelInput}
 									onChange={(e) => {
 										setCustomModelInput(e.target.value);
@@ -297,8 +318,8 @@ export function AiSettingsSection() {
 								/>
 								<Button
 									variant="ghost"
-									size="sm"
-									className="h-9 px-2"
+									size="icon"
+									aria-label="Back to preset models"
 									onClick={() => {
 										setIsCustomModel(false);
 										setCustomModelInput("");
@@ -311,87 +332,104 @@ export function AiSettingsSection() {
 									<X className="h-3.5 w-3.5" />
 								</Button>
 							</div>
-						) : (
+						</div>
+					) : (
+						<div className="space-y-2">
+							<Label htmlFor="ai-model-input" className="text-sm">
+								Model
+							</Label>
 							<Input
+								id="ai-model-input"
 								value={settings.model}
 								onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
 								placeholder={providerInfo?.defaultModel ?? "Select provider first"}
-								className="mt-1"
 							/>
-						)}
-					</div>
-				)}
+						</div>
+					))}
 
 				{/* Model — free text for custom provider */}
 				{isCustomProvider && (
-					<div>
-						<Label className="text-sm">Model</Label>
+					<div className="space-y-2">
+						<Label htmlFor="ai-model-custom" className="text-sm">
+							Model
+						</Label>
 						<Input
+							id="ai-model-custom"
 							value={settings.model}
 							onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
 							placeholder="Enter model name"
-							className="mt-1"
 						/>
 					</div>
 				)}
 
 				{/* Custom provider: Base URL */}
 				{isCustomProvider && (
-					<div>
-						<Label className="text-sm">Base URL</Label>
+					<div className="space-y-2">
+						<Label htmlFor="ai-base-url" className="text-sm">
+							Base URL
+						</Label>
 						<Input
+							id="ai-base-url"
 							value={settings.baseURL}
 							onChange={(e) => setSettings((s) => ({ ...s, baseURL: e.target.value }))}
 							placeholder="https://api.example.com/v1"
-							className="mt-1"
 						/>
 					</div>
 				)}
 
 				{/* Custom provider: SDK Type */}
 				{isCustomProvider && (
-					<div>
-						<Label className="text-sm">SDK Protocol</Label>
-						<select
-							value={settings.sdkType}
-							onChange={(e) =>
-								setSettings((s) => ({
-									...s,
-									sdkType: e.target.value as SdkType | "",
-								}))
-							}
-							className="mt-1 h-9 w-full rounded-md border border-basalt-border bg-basalt-control px-3 pr-8 text-sm"
-						>
-							<option value="openai">OpenAI</option>
-							<option value="anthropic">Anthropic</option>
-						</select>
-					</div>
+					<Select
+						value={settings.sdkType || "openai"}
+						onValueChange={(value) =>
+							setSettings((s) => ({
+								...s,
+								sdkType: value as SdkType,
+							}))
+						}
+					>
+						<Field label="SDK Protocol" htmlFor="ai-sdk-type">
+							<SelectTrigger id="ai-sdk-type" className="w-full">
+								<SelectValue />
+							</SelectTrigger>
+						</Field>
+						<SelectContent>
+							<SelectItem value="openai">OpenAI</SelectItem>
+							<SelectItem value="anthropic">Anthropic</SelectItem>
+						</SelectContent>
+					</Select>
 				)}
 
 				{/* Custom provider: Auth Header */}
 				{isCustomProvider && (
-					<div>
-						<Label className="text-sm">Auth Header</Label>
-						<select
-							value={settings.authType}
-							onChange={(e) =>
-								setSettings((s) => ({
-									...s,
-									authType: e.target.value as AuthType | "",
-								}))
-							}
-							className="mt-1 h-9 w-full rounded-md border border-basalt-border bg-basalt-control px-3 pr-8 text-sm"
-						>
-							<option value="">Default (x-api-key / Bearer)</option>
-							<option value="bearer">Force Bearer</option>
-						</select>
-					</div>
+					<Select
+						value={settings.authType || DEFAULT_AUTH_VALUE}
+						onValueChange={(value) =>
+							setSettings((s) => ({
+								...s,
+								authType: value === DEFAULT_AUTH_VALUE ? "" : (value as AuthType),
+							}))
+						}
+					>
+						<Field label="Auth Header" htmlFor="ai-auth-type">
+							<SelectTrigger id="ai-auth-type" className="w-full">
+								<SelectValue />
+							</SelectTrigger>
+						</Field>
+						<SelectContent>
+							<SelectItem value={DEFAULT_AUTH_VALUE}>Default (x-api-key / Bearer)</SelectItem>
+							<SelectItem value="bearer">Force Bearer</SelectItem>
+						</SelectContent>
+					</Select>
 				)}
 
 				{/* API Key */}
-				<div className="sm:col-span-2">
-					<Label className="text-sm">API Key</Label>
+				<div className="space-y-2 sm:col-span-2">
+					<Label htmlFor="ai-api-key" className="text-sm">
+						API Key
+					</Label>
 					<Input
+						id="ai-api-key"
 						type="password"
 						value={apiKeyInput}
 						onChange={(e) => {
@@ -399,45 +437,35 @@ export function AiSettingsSection() {
 							setApiKeyChanged(true);
 						}}
 						placeholder="Enter your API key"
-						className="mt-1"
 					/>
 				</div>
 
 				{/* Auto-summarize toggle */}
 				<div className="flex items-start justify-between gap-4 sm:col-span-2">
 					<div className="min-w-0">
-						<Label className="text-sm">Auto-summarize</Label>
-						<p className="mt-0.5 text-xs text-basalt-muted-foreground">
+						<Label htmlFor="ai-auto-summarize" className="text-sm">
+							Auto-summarize
+						</Label>
+						<p className="mt-1 text-xs text-basalt-muted-foreground">
 							Automatically generate a summary when transcription completes.
 						</p>
 					</div>
-					<button
-						type="button"
-						role="switch"
-						aria-checked={settings.autoSummarize}
-						onClick={() =>
+					<Switch
+						id="ai-auto-summarize"
+						checked={settings.autoSummarize}
+						onCheckedChange={(checked) =>
 							setSettings((s) => ({
 								...s,
-								autoSummarize: !s.autoSummarize,
+								autoSummarize: checked,
 							}))
 						}
-						className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${settings.autoSummarize ? "bg-basalt-foreground" : "bg-basalt-secondary"}`}
-					>
-						<span
-							className={`pointer-events-none block h-5 w-5 rounded-full bg-basalt-background shadow-sm transition-transform ${settings.autoSummarize ? "translate-x-5" : "translate-x-0"}`}
-						/>
-					</button>
+					/>
 				</div>
 			</div>
 
 			{/* Actions */}
 			<div className="mt-4 flex items-center gap-2">
-				<Button
-					onClick={handleSave}
-					disabled={saving || !settings.provider}
-					className="gap-2"
-					size="sm"
-				>
+				<Button onClick={handleSave} disabled={saving || !settings.provider} size="sm">
 					{saving ? (
 						<Loader2 className="h-3.5 w-3.5 animate-spin" />
 					) : saved ? (
@@ -456,7 +484,6 @@ export function AiSettingsSection() {
 						!settings.provider ||
 						(!settings.hasApiKey && !apiKeyChanged)
 					}
-					className="gap-2"
 					size="sm"
 				>
 					{testStatus === "testing" ? (
@@ -468,14 +495,14 @@ export function AiSettingsSection() {
 				</Button>
 
 				{testStatus === "success" && (
-					<Badge tone="success" className="text-xs">
-						<Check className="mr-1 h-3 w-3" />
+					<Badge tone="success">
+						<Check className="h-3 w-3" />
 						Connected
 					</Badge>
 				)}
 				{testStatus === "error" && (
-					<Badge tone="danger" className="text-xs">
-						<X className="mr-1 h-3 w-3" />
+					<Badge tone="danger">
+						<X className="h-3 w-3" />
 						{testError}
 					</Badge>
 				)}

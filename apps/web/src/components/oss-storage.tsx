@@ -19,7 +19,14 @@ import {
 	Checkbox,
 	toast,
 } from "@nocoo/basalt";
+import {
+	Collapsible,
+	CollapsibleContent,
+	CollapsibleTrigger,
+} from "@nocoo/basalt/components/collapsible";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { StatCard } from "@nocoo/basalt/components/stat-card";
 import {
 	AlertTriangle,
 	CheckCircle,
@@ -36,7 +43,6 @@ import {
 } from "@nocoo/basalt/icons";
 import { Fragment, useCallback, useEffect, useState } from "react";
 
-import { Skeleton } from "@/components/skeleton";
 import { StatCardSkeleton } from "@/components/stat-card-skeleton";
 import { cn } from "@/lib/utils";
 
@@ -96,44 +102,16 @@ function formatBytes(bytes: number): string {
 function getFileIcon(key: string) {
 	const ext = key.split(".").pop()?.toLowerCase() ?? "";
 	if (["wav", "mp3", "m4a", "ogg", "flac", "aac", "webm"].includes(ext)) {
-		return <FileAudio className="h-3.5 w-3.5 text-blue-500" strokeWidth={1.5} />;
+		return <FileAudio className="h-3.5 w-3.5 text-basalt-info" strokeWidth={1.5} />;
 	}
 	if (["json", "txt", "md"].includes(ext)) {
-		return <FileText className="h-3.5 w-3.5 text-amber-500" strokeWidth={1.5} />;
+		return <FileText className="h-3.5 w-3.5 text-basalt-warning" strokeWidth={1.5} />;
 	}
 	return <File className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />;
 }
 
 function getFileName(key: string): string {
 	return key.split("/").pop() ?? key;
-}
-
-// ── Summary cards ──
-
-function SummaryCard({
-	label,
-	value,
-	sub,
-	variant = "default",
-}: {
-	label: string;
-	value: string;
-	sub?: string;
-	variant?: "default" | "warning" | "success";
-}) {
-	return (
-		<LayerCard
-			className={cn(
-				"p-3",
-				variant === "warning" && "ring-1 ring-amber-500/30",
-				variant === "success" && "ring-1 ring-green-500/30",
-			)}
-		>
-			<p className="text-xs text-basalt-muted-foreground">{label}</p>
-			<p className="mt-0.5 text-lg font-semibold">{value}</p>
-			{sub ? <p className="mt-0.5 text-xs text-basalt-muted-foreground">{sub}</p> : null}
-		</LayerCard>
-	);
 }
 
 // ── Folder row (expandable) ──
@@ -152,9 +130,12 @@ function FolderRow({
 
 	return (
 		<div
-			className={cn("border-b border-basalt-border last:border-b-0", isOrphan && "bg-amber-500/5")}
+			className={cn(
+				"border-b border-basalt-border last:border-b-0",
+				isOrphan && "bg-basalt-warning-tint/40",
+			)}
 		>
-			<div className="flex items-center gap-2 px-3 py-2 hover:bg-basalt-accent/50 transition-colors">
+			<div className="flex items-center gap-2 px-3 py-2 hover:bg-basalt-hover transition-colors">
 				{isOrphan && (
 					<Checkbox
 						checked={selected}
@@ -164,17 +145,19 @@ function FolderRow({
 				)}
 				{!isOrphan && <span className="w-4" />}
 
-				<button
-					type="button"
+				<Button
+					variant="ghost"
+					size="icon-sm"
 					onClick={() => setExpanded(!expanded)}
-					className="flex items-center gap-1 text-basalt-muted-foreground hover:text-basalt-foreground transition-colors"
+					aria-label={expanded ? `Collapse folder ${folder.id}` : `Expand folder ${folder.id}`}
+					aria-expanded={expanded}
 				>
 					{expanded ? (
 						<ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
 					) : (
 						<ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
 					)}
-				</button>
+				</Button>
 
 				<FolderOpen
 					className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0"
@@ -194,18 +177,18 @@ function FolderRow({
 				</span>
 
 				{isOrphan ? (
-					<Badge tone="warning" className="text-[10px] shrink-0">
+					<Badge tone="warning" className="shrink-0">
 						orphan
 					</Badge>
 				) : (
-					<Badge tone="success" className="text-[10px] shrink-0">
+					<Badge tone="success" className="shrink-0">
 						linked
 					</Badge>
 				)}
 			</div>
 
 			{expanded && (
-				<div className="pl-14 pr-3 pb-2 space-y-0.5">
+				<div className="pl-14 pr-3 pb-2 space-y-1">
 					{folder.files.map((file) => (
 						<div key={file.key} className="flex items-center gap-2 py-1 text-xs">
 							{getFileIcon(file.key)}
@@ -240,49 +223,38 @@ function UserSection({
 	const totalOrphans = user.uploads.orphanFolders + user.results.orphanFolders;
 
 	return (
-		<LayerCard padding="none" outlined className="overflow-hidden">
-			{/* User header */}
-			<button
-				type="button"
-				onClick={() => setExpanded(!expanded)}
-				className="flex w-full items-center gap-3 px-4 py-3 hover:bg-basalt-accent/50 transition-colors"
-			>
-				{expanded ? (
-					<ChevronDown
-						className="h-4 w-4 text-basalt-muted-foreground shrink-0"
-						strokeWidth={1.5}
-					/>
-				) : (
-					<ChevronRight
-						className="h-4 w-4 text-basalt-muted-foreground shrink-0"
-						strokeWidth={1.5}
-					/>
-				)}
+		<LayerCard padding="none" outlined>
+			<Collapsible open={expanded} onOpenChange={setExpanded}>
+				<LayerCard.Header asChild>
+					<CollapsibleTrigger className="hover:bg-basalt-hover transition-colors">
+						<div className="flex flex-1 min-w-0 items-center gap-3">
+							<User className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
 
-				<User className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
+							<div className="flex-1 text-left min-w-0">
+								<span className="text-sm font-medium text-basalt-foreground">
+									{user.userName ?? user.userId}
+								</span>
+								{user.userEmail && (
+									<span className="text-xs text-basalt-muted-foreground ml-2">
+										{user.userEmail}
+									</span>
+								)}
+							</div>
 
-				<div className="flex-1 text-left min-w-0">
-					<span className="text-sm font-medium text-basalt-foreground">
-						{user.userName ?? user.userId}
-					</span>
-					{user.userEmail && (
-						<span className="text-xs text-basalt-muted-foreground ml-2">{user.userEmail}</span>
-					)}
-				</div>
+							<div className="flex items-center gap-3 shrink-0">
+								<span className="text-xs text-basalt-muted-foreground">{totalFiles} files</span>
+								<span className="text-sm font-mono font-medium">{formatBytes(totalSize)}</span>
+								{totalOrphans > 0 && (
+									<Badge tone="warning">
+										{totalOrphans} orphan{totalOrphans > 1 ? "s" : ""}
+									</Badge>
+								)}
+							</div>
+						</div>
+					</CollapsibleTrigger>
+				</LayerCard.Header>
 
-				<div className="flex items-center gap-3 shrink-0">
-					<span className="text-xs text-basalt-muted-foreground">{totalFiles} files</span>
-					<span className="text-sm font-mono font-medium">{formatBytes(totalSize)}</span>
-					{totalOrphans > 0 && (
-						<Badge tone="warning" className="text-[10px]">
-							{totalOrphans} orphan{totalOrphans > 1 ? "s" : ""}
-						</Badge>
-					)}
-				</div>
-			</button>
-
-			{expanded && (
-				<div className="border-t border-basalt-border">
+				<CollapsibleContent unstyled>
 					{/* Uploads section */}
 					{user.uploads.folders.length > 0 && (
 						<div>
@@ -295,7 +267,7 @@ function UserSection({
 										{user.uploads.totalFiles} files &middot; {formatBytes(user.uploads.totalSize)}
 									</span>
 									{user.uploads.orphanFolders > 0 && (
-										<span className="text-xs text-amber-500">
+										<span className="text-xs text-basalt-warning">
 											({user.uploads.orphanFolders} orphan, {formatBytes(user.uploads.orphanSize)})
 										</span>
 									)}
@@ -328,7 +300,7 @@ function UserSection({
 										{user.results.totalFiles} files &middot; {formatBytes(user.results.totalSize)}
 									</span>
 									{user.results.orphanFolders > 0 && (
-										<span className="text-xs text-amber-500">
+										<span className="text-xs text-basalt-warning">
 											({user.results.orphanFolders} orphan, {formatBytes(user.results.orphanSize)})
 										</span>
 									)}
@@ -352,8 +324,8 @@ function UserSection({
 					{user.uploads.folders.length === 0 && user.results.folders.length === 0 && (
 						<p className="px-4 py-3 text-xs text-basalt-muted-foreground">No files found.</p>
 					)}
-				</div>
-			)}
+				</CollapsibleContent>
+			</Collapsible>
 		</LayerCard>
 	);
 }
@@ -480,18 +452,18 @@ export function OssStorageSection() {
 				</div>
 				{/* Action bar */}
 				<div className="flex items-center justify-between gap-3">
-					<Skeleton className="h-8 w-24 rounded-md" />
-					<Skeleton className="h-4 w-40" />
+					<Skeleton variant="block" width={96} height={32} />
+					<Skeleton width={160} height={16} />
 				</div>
 				{/* User sections */}
 				<div className="space-y-2">
 					{Array.from({ length: 3 }, (_, i) => `oss-row-${i}`).map((key) => (
-						<LayerCard key={key} className="flex items-center gap-3 p-3" outlined>
-							<Skeleton className="h-4 w-4 rounded-sm" />
-							<Skeleton className="h-4 w-40" />
+						<LayerCard key={key} padding="sm" outlined className="flex items-center gap-3">
+							<Skeleton width={16} height={16} />
+							<Skeleton width={160} height={16} />
 							<div className="flex-1" />
-							<Skeleton className="h-4 w-16" />
-							<Skeleton className="h-4 w-20" />
+							<Skeleton width={64} height={16} />
+							<Skeleton width={80} height={16} />
 						</LayerCard>
 					))}
 				</div>
@@ -507,37 +479,47 @@ export function OssStorageSection() {
 		<div className="space-y-6">
 			{/* Summary cards */}
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-				<SummaryCard
+				<StatCard
 					label="Total Storage"
 					value={formatBytes(data.summary.totalSize)}
-					sub={`${data.summary.totalFiles} files`}
+					subtitle={`${data.summary.totalFiles} files`}
 				/>
-				<SummaryCard label="Users" value={data.users.length.toString()} sub="across all buckets" />
-				<SummaryCard
+				<StatCard
+					label="Users"
+					value={data.users.length.toString()}
+					subtitle="across all buckets"
+				/>
+				<StatCard
 					label="Orphan Files"
 					value={data.summary.totalOrphanFiles.toString()}
-					sub={formatBytes(data.summary.totalOrphanSize)}
-					variant={hasOrphans ? "warning" : "success"}
+					subtitle={formatBytes(data.summary.totalOrphanSize)}
+					icon={
+						hasOrphans ? <AlertTriangle strokeWidth={1.5} /> : <CheckCircle strokeWidth={1.5} />
+					}
+					iconColor={hasOrphans ? "text-basalt-warning" : "text-basalt-success"}
 				/>
-				<SummaryCard
+				<StatCard
 					label="Status"
 					value={hasOrphans ? "Orphans found" : "All clean"}
-					variant={hasOrphans ? "warning" : "success"}
+					icon={
+						hasOrphans ? <AlertTriangle strokeWidth={1.5} /> : <CheckCircle strokeWidth={1.5} />
+					}
+					iconColor={hasOrphans ? "text-basalt-warning" : "text-basalt-success"}
 				/>
 			</div>
 
 			{/* Action bar */}
 			<div className="flex items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
-					<Button variant="outline" size="sm" onClick={scan} disabled={loading} className="gap-1.5">
+					<Button variant="outline" size="sm" onClick={scan} disabled={loading}>
 						<RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} strokeWidth={1.5} />
 						Rescan
 					</Button>
 
 					{hasOrphans && (
 						<Fragment>
-							<Button variant="outline" size="sm" onClick={selectAllOrphans} className="gap-1.5">
-								<AlertTriangle className="h-3.5 w-3.5 text-amber-500" strokeWidth={1.5} />
+							<Button variant="outline" size="sm" onClick={selectAllOrphans}>
+								<AlertTriangle className="h-3.5 w-3.5 text-basalt-warning" strokeWidth={1.5} />
 								Select all orphans
 							</Button>
 
@@ -560,7 +542,6 @@ export function OssStorageSection() {
 							size="sm"
 							onClick={() => setShowConfirm(true)}
 							disabled={cleaning}
-							className="gap-1.5"
 						>
 							{cleaning ? (
 								<Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -586,20 +567,24 @@ export function OssStorageSection() {
 
 				{/* Unlinked results */}
 				{data.unlinkedResults.length > 0 && (
-					<LayerCard padding="none" outlined className="overflow-hidden ring-amber-500/30">
-						<div className="flex items-center gap-3 px-4 py-3 bg-amber-500/5">
-							<AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" strokeWidth={1.5} />
-							<div className="flex-1">
-								<span className="text-sm font-medium text-basalt-foreground">Unlinked Results</span>
-								<span className="text-xs text-basalt-muted-foreground ml-2">
-									Cannot be attributed to any user
-								</span>
+					<LayerCard padding="none" outlined>
+						<LayerCard.Header divided>
+							<div className="flex items-center gap-3 min-w-0">
+								<AlertTriangle className="h-4 w-4 text-basalt-warning shrink-0" strokeWidth={1.5} />
+								<div className="min-w-0">
+									<span className="text-sm font-medium text-basalt-foreground">
+										Unlinked Results
+									</span>
+									<span className="text-xs text-basalt-muted-foreground ml-2">
+										Cannot be attributed to any user
+									</span>
+								</div>
 							</div>
-							<Badge tone="warning" className="text-[10px]">
+							<Badge tone="warning" className="shrink-0">
 								{data.unlinkedResults.length} orphan{data.unlinkedResults.length > 1 ? "s" : ""}
 							</Badge>
-						</div>
-						<div className="border-t border-amber-500/20">
+						</LayerCard.Header>
+						<div>
 							{data.unlinkedResults.map((folder) => {
 								const folderFileKeys = folder.files.map((f) => f.key);
 								const allSelected = folderFileKeys.every((k) => selectedKeys.has(k));
@@ -620,7 +605,7 @@ export function OssStorageSection() {
 					<LayerCard>
 						<LayerCard.Empty
 							title="OSS storage is empty."
-							icon={<CheckCircle className="h-8 w-8 text-green-500" strokeWidth={1.5} />}
+							icon={<CheckCircle className="h-8 w-8 text-basalt-success" strokeWidth={1.5} />}
 						/>
 					</LayerCard>
 				)}
@@ -639,10 +624,7 @@ export function OssStorageSection() {
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
-						<AlertDialogAction
-							onClick={handleCleanup}
-							className="bg-basalt-destructive text-white hover:bg-basalt-destructive/90"
-						>
+						<AlertDialogAction onClick={handleCleanup}>
 							Delete {selectedKeys.size} files
 						</AlertDialogAction>
 					</AlertDialogFooter>

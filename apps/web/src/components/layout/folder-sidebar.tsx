@@ -51,7 +51,6 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import { useMobileNavClose } from "@/components/layout/mobile-nav-close";
 import { useLocationPathname } from "@/lib/router-compat";
-import { cn } from "@/lib/utils";
 
 // ── Icon registry ──
 
@@ -85,21 +84,18 @@ function renderFolderIcon(iconName: string, className = "h-4 w-4 shrink-0") {
 
 function IconPicker({ value, onChange }: { value: string; onChange: (icon: string) => void }) {
 	return (
-		<div className="grid grid-cols-6 gap-1.5">
+		<div className="grid grid-cols-6 gap-2">
 			{ICON_OPTIONS.map(({ name, Icon }) => (
-				<button
+				<Button
 					key={name}
-					type="button"
+					variant={value === name ? "secondary" : "ghost"}
+					size="icon"
+					aria-label={name}
+					aria-pressed={value === name}
 					onClick={() => onChange(name)}
-					className={cn(
-						"flex h-9 w-9 items-center justify-center rounded-md transition-colors",
-						value === name
-							? "bg-basalt-accent text-basalt-foreground ring-2 ring-basalt-ring"
-							: "text-basalt-muted-foreground hover:bg-basalt-accent hover:text-basalt-foreground",
-					)}
 				>
 					<Icon className="h-4 w-4" strokeWidth={1.5} />
-				</button>
+				</Button>
 			))}
 		</div>
 	);
@@ -129,21 +125,21 @@ function FolderItem({
 			actions={
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
-						<button
-							type="button"
+						<Button
+							variant="ghost"
+							size="icon-sm"
 							aria-label={`Actions for ${folder.name}`}
-							className="flex h-6 w-6 items-center justify-center rounded-md text-basalt-muted-foreground transition-colors hover:bg-basalt-accent hover:text-basalt-foreground"
 							onClick={(e) => e.stopPropagation()}
 						>
 							<MoreHorizontal className="h-3.5 w-3.5" strokeWidth={1.5} />
-						</button>
+						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent side="right" align="start" sideOffset={4}>
 						<DropdownMenuItem onClick={() => onRename(folder)}>
 							<Pencil className="h-4 w-4" />
 							Rename
 						</DropdownMenuItem>
-						<DropdownMenuItem className="text-basalt-destructive" onClick={() => onDelete(folder)}>
+						<DropdownMenuItem className="text-basalt-danger" onClick={() => onDelete(folder)}>
 							<Trash2 className="h-4 w-4" />
 							Delete
 						</DropdownMenuItem>
@@ -200,7 +196,7 @@ function FolderDialog({
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent>
-				<form onSubmit={handleSubmit}>
+				<form onSubmit={handleSubmit} className="flex flex-col gap-basalt-layout">
 					<DialogHeader>
 						<DialogTitle>{isEdit ? "Rename Folder" : "New Folder"}</DialogTitle>
 						<DialogDescription>
@@ -209,7 +205,7 @@ function FolderDialog({
 								: "Give your folder a name and pick an icon."}
 						</DialogDescription>
 					</DialogHeader>
-					<div className="grid gap-4 py-4">
+					<div className="grid gap-4">
 						<div className="grid gap-2">
 							<Label htmlFor="folder-name">Name</Label>
 							<Input

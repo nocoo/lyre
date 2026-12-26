@@ -1,10 +1,17 @@
 import { ASR_FILETRANS_MODELS, DEFAULT_ASR_MODEL } from "@lyre/api/contracts/asr";
-import { Button, Label } from "@nocoo/basalt";
+import { Button } from "@nocoo/basalt";
+import { Field } from "@nocoo/basalt/components/field";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@nocoo/basalt/components/select";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { AudioWaveform, Check, Loader2, Save } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
-
-import { Skeleton } from "@/components/skeleton";
 
 interface AsrSettings {
 	model: string;
@@ -48,29 +55,29 @@ export function AsrSettingsSection() {
 
 	if (!loaded) {
 		return (
-			<LayerCard className="p-5 h-full flex flex-col">
+			<LayerCard className="h-full flex flex-col">
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton className="h-9 w-9 rounded-lg" />
-					<div className="space-y-1.5">
-						<Skeleton className="h-4 w-32" />
-						<Skeleton className="h-3 w-56" />
+					<Skeleton variant="block" width={36} height={36} />
+					<div className="space-y-2">
+						<Skeleton width={128} height={16} />
+						<Skeleton width={224} height={12} />
 					</div>
 				</div>
-				<div className="space-y-1.5">
-					<Skeleton className="h-3 w-16" />
-					<Skeleton className="h-9 w-full rounded-md" />
+				<div className="space-y-2">
+					<Skeleton width={64} height={12} />
+					<Skeleton variant="block" height={36} />
 				</div>
 				<div className="mt-auto pt-4">
-					<Skeleton className="h-8 w-20 rounded-md" />
+					<Skeleton variant="block" width={80} height={32} />
 				</div>
 			</LayerCard>
 		);
 	}
 
 	return (
-		<LayerCard className="p-5 h-full flex flex-col">
+		<LayerCard className="h-full flex flex-col">
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<AudioWaveform className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div>
@@ -86,23 +93,23 @@ export function AsrSettingsSection() {
 				local recognition is disabled or fails.
 			</p>
 
-			<div>
-				<Label className="text-sm">Model</Label>
-				<select
-					value={model}
-					onChange={(e) => setModel(e.target.value)}
-					className="mt-1 h-9 w-full rounded-md border border-basalt-border bg-basalt-control px-3 pr-8 text-sm"
-				>
+			<Select value={model} onValueChange={setModel}>
+				<Field label="Model" htmlFor="asr-model">
+					<SelectTrigger id="asr-model" className="w-full">
+						<SelectValue />
+					</SelectTrigger>
+				</Field>
+				<SelectContent>
 					{ASR_FILETRANS_MODELS.map((m) => (
-						<option key={m} value={m}>
+						<SelectItem key={m} value={m}>
 							{m}
-						</option>
+						</SelectItem>
 					))}
-				</select>
-			</div>
+				</SelectContent>
+			</Select>
 
 			<div className="mt-auto pt-4">
-				<Button onClick={handleSave} disabled={saving} className="gap-2" size="sm">
+				<Button onClick={handleSave} disabled={saving} size="sm">
 					{saving ? (
 						<Loader2 className="h-3.5 w-3.5 animate-spin" />
 					) : saved ? (

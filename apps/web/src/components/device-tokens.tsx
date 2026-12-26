@@ -1,9 +1,10 @@
 import { Badge, Button, Input, Label } from "@nocoo/basalt";
+import { ClipboardText } from "@nocoo/basalt/components/clipboard-text";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
-import { Check, Copy, Key, Loader2, Plus, Smartphone, Trash2 } from "@nocoo/basalt/icons";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { Key, Loader2, Plus, Smartphone, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
-
-import { Skeleton } from "@/components/skeleton";
 
 interface TokenListItem {
 	id: string;
@@ -39,7 +40,6 @@ export function DeviceTokensSection() {
 	const [newTokenName, setNewTokenName] = useState("");
 	const [showCreate, setShowCreate] = useState(false);
 	const [newlyCreated, setNewlyCreated] = useState<NewToken | null>(null);
-	const [copied, setCopied] = useState(false);
 	const [deletingId, setDeletingId] = useState<string | null>(null);
 
 	const fetchTokens = useCallback(async () => {
@@ -81,16 +81,8 @@ export function DeviceTokensSection() {
 		}
 	}, [newTokenName, fetchTokens]);
 
-	const handleCopy = useCallback(async () => {
-		if (!newlyCreated) return;
-		await navigator.clipboard.writeText(newlyCreated.token);
-		setCopied(true);
-		setTimeout(() => setCopied(false), 2000);
-	}, [newlyCreated]);
-
 	const handleDismissNewToken = useCallback(() => {
 		setNewlyCreated(null);
-		setCopied(false);
 	}, []);
 
 	const handleDelete = useCallback(
@@ -116,28 +108,28 @@ export function DeviceTokensSection() {
 
 	if (loading) {
 		return (
-			<LayerCard className="p-5">
+			<LayerCard>
 				<div className="mb-4 flex items-center justify-between">
 					<div className="flex items-center gap-3">
-						<Skeleton className="h-9 w-9 rounded-lg" />
-						<div className="space-y-1.5">
-							<Skeleton className="h-4 w-32" />
-							<Skeleton className="h-3 w-64" />
+						<Skeleton variant="block" width={36} height={36} />
+						<div className="space-y-2">
+							<Skeleton width={128} height={16} />
+							<Skeleton width={256} height={12} />
 						</div>
 					</div>
-					<Skeleton className="h-8 w-28 rounded-md" />
+					<Skeleton variant="block" width={112} height={32} />
 				</div>
 				<div className="space-y-2">
 					{Array.from({ length: 3 }, (_, i) => `token-${i}`).map((key) => (
 						<div
 							key={key}
-							className="flex items-center justify-between rounded-lg border border-basalt-border px-3 py-2.5"
+							className="flex items-center justify-between rounded-basalt-md border border-basalt-border px-3 py-3"
 						>
-							<div className="min-w-0 flex-1 space-y-1.5">
-								<Skeleton className="h-4 w-40" />
-								<Skeleton className="h-3 w-32" />
+							<div className="min-w-0 flex-1 space-y-2">
+								<Skeleton width={160} height={16} />
+								<Skeleton width={128} height={12} />
 							</div>
-							<Skeleton className="h-8 w-8 rounded-md" />
+							<Skeleton variant="block" width={32} height={32} />
 						</div>
 					))}
 				</div>
@@ -146,10 +138,10 @@ export function DeviceTokensSection() {
 	}
 
 	return (
-		<LayerCard className="p-5">
+		<LayerCard>
 			<div className="mb-4 flex items-center justify-between">
 				<div className="flex items-center gap-3">
-					<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+					<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 						<Key className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 					</div>
 					<div>
@@ -160,12 +152,7 @@ export function DeviceTokensSection() {
 					</div>
 				</div>
 				{!showCreate && (
-					<Button
-						variant="outline"
-						size="sm"
-						className="gap-1.5"
-						onClick={() => setShowCreate(true)}
-					>
+					<Button variant="outline" size="sm" onClick={() => setShowCreate(true)}>
 						<Plus className="h-3.5 w-3.5" />
 						New Token
 					</Button>
@@ -174,39 +161,33 @@ export function DeviceTokensSection() {
 
 			{/* Newly created token banner */}
 			{newlyCreated && (
-				<div className="mb-4 rounded-lg border border-green-200 bg-green-50 p-3 dark:border-green-900 dark:bg-green-950">
-					<p className="mb-2 text-xs font-medium text-green-800 dark:text-green-200">
+				<div className="mb-4 space-y-2 rounded-basalt-md border border-basalt-success/30 bg-basalt-success-tint p-3">
+					<p className="text-xs font-medium text-basalt-success">
 						Token created! Copy it now — it won&apos;t be shown again.
 					</p>
-					<div className="flex items-center gap-2">
-						<code className="flex-1 break-all rounded bg-green-100 px-2 py-1 font-mono text-xs text-green-900 dark:bg-green-900 dark:text-green-100">
-							{newlyCreated.token}
-						</code>
-						<Button variant="outline" size="sm" className="shrink-0 gap-1.5" onClick={handleCopy}>
-							{copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-							{copied ? "Copied" : "Copy"}
-						</Button>
-					</div>
-					<button
-						type="button"
-						onClick={handleDismissNewToken}
-						className="mt-2 text-xs text-green-700 underline hover:text-green-900 dark:text-green-300 dark:hover:text-green-100"
-					>
+					<ClipboardText
+						text={newlyCreated.token}
+						copyLabel="Copy device token"
+						className="w-full justify-between"
+					/>
+					<Button variant="link" size="sm" onClick={handleDismissNewToken}>
 						I&apos;ve copied the token, dismiss
-					</button>
+					</Button>
 				</div>
 			)}
 
 			{/* Create form */}
 			{showCreate && (
 				<div className="mb-4 flex items-end gap-2">
-					<div className="flex-1">
-						<Label className="text-sm">Token name</Label>
+					<div className="flex-1 space-y-2">
+						<Label htmlFor="device-token-name" className="text-sm">
+							Token name
+						</Label>
 						<Input
+							id="device-token-name"
 							value={newTokenName}
 							onChange={(e) => setNewTokenName(e.target.value)}
 							placeholder='e.g. "MacBook Pro", "Office Mac"'
-							className="mt-1"
 							autoFocus
 							onKeyDown={(e) => {
 								if (e.key === "Enter") handleCreate();
@@ -217,12 +198,7 @@ export function DeviceTokensSection() {
 							}}
 						/>
 					</div>
-					<Button
-						size="sm"
-						onClick={handleCreate}
-						disabled={creating || !newTokenName.trim()}
-						className="gap-1.5"
-					>
+					<Button size="sm" onClick={handleCreate} disabled={creating || !newTokenName.trim()}>
 						{creating ? (
 							<Loader2 className="h-3.5 w-3.5 animate-spin" />
 						) : (
@@ -245,27 +221,23 @@ export function DeviceTokensSection() {
 
 			{/* Token list */}
 			{tokens.length === 0 ? (
-				<div className="flex flex-col items-center justify-center py-8 text-center">
-					<Smartphone className="mb-2 h-8 w-8 text-basalt-muted-foreground/50" />
-					<p className="text-sm text-basalt-muted-foreground">No device tokens yet.</p>
-					<p className="text-xs text-basalt-muted-foreground/70">
-						Create one to connect your macOS app or other devices.
-					</p>
-				</div>
+				<Empty
+					title="No device tokens yet."
+					description="Create one to connect your macOS app or other devices."
+					icon={<Smartphone className="h-6 w-6" strokeWidth={1.5} />}
+				/>
 			) : (
 				<div className="space-y-2">
 					{tokens.map((token) => (
 						<div
 							key={token.id}
-							className="flex items-center justify-between rounded-lg border border-basalt-border px-3 py-2.5"
+							className="flex items-center justify-between rounded-basalt-md border border-basalt-border px-3 py-3"
 						>
 							<div className="min-w-0 flex-1">
 								<div className="flex items-center gap-2">
 									<span className="text-sm font-medium">{token.name}</span>
 									{token.lastUsedAt && (
-										<Badge variant="soft" className="text-[10px]">
-											Used {formatRelativeTime(token.lastUsedAt)}
-										</Badge>
+										<Badge variant="soft">Used {formatRelativeTime(token.lastUsedAt)}</Badge>
 									)}
 								</div>
 								<p className="text-xs text-basalt-muted-foreground">
@@ -274,8 +246,9 @@ export function DeviceTokensSection() {
 							</div>
 							<Button
 								variant="ghost"
-								size="sm"
-								className="h-8 w-8 p-0 text-basalt-muted-foreground hover:text-basalt-destructive"
+								size="icon-sm"
+								aria-label={`Delete token ${token.name}`}
+								className="text-basalt-muted-foreground hover:text-basalt-danger"
 								onClick={() => handleDelete(token.id)}
 								disabled={deletingId === token.id}
 							>
