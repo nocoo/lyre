@@ -1,25 +1,20 @@
-import type { ReactNode } from "react";
+import { type ComponentPropsWithoutRef, forwardRef } from "react";
 import { Link } from "react-router";
 
-export function AppLink({
-	href,
-	className,
-	children,
-}: {
-	href: string;
-	className?: string;
-	children?: ReactNode;
-}) {
+export const AppLink = forwardRef<
+	HTMLAnchorElement,
+	ComponentPropsWithoutRef<"a"> & { href: string }
+>(function AppLink({ href, children, ...props }, ref) {
 	if (/^(https?:|mailto:|tel:)/i.test(href)) {
 		return (
-			<a href={href} className={className}>
+			<a ref={ref} href={href} {...props}>
 				{children}
 			</a>
 		);
 	}
 	return (
-		<Link to={href} className={className}>
+		<Link ref={ref} to={href} {...props}>
 			{children}
 		</Link>
 	);
-}
+});
