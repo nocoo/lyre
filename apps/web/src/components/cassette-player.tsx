@@ -58,9 +58,7 @@ export function CassettePlayer({
 					<div className="absolute inset-x-0 bottom-0 flex items-end">
 						{/* Ink-bleed gradient: transparent top → dense black bottom, height follows text */}
 						<div className="w-full px-4 pb-3 pt-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent">
-							<p className="text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)] line-clamp-2 leading-snug">
-								{title}
-							</p>
+							<p className="text-sm font-semibold text-white line-clamp-2 leading-snug">{title}</p>
 						</div>
 					</div>
 				)}

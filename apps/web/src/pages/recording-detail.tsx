@@ -22,8 +22,17 @@ import {
 	PopoverTrigger,
 	toast,
 } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@nocoo/basalt/components/select";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import {
 	AlertCircle,
@@ -31,11 +40,9 @@ import {
 	Calendar,
 	Check,
 	CheckCircle2,
-	ChevronsUpDown,
 	Cpu,
 	Download,
 	Folder,
-	FolderOpen,
 	Loader2,
 	Pencil,
 	Play,
@@ -48,7 +55,6 @@ import {
 	StickyNote,
 	Tag,
 	Trash2,
-	X,
 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
@@ -57,7 +63,6 @@ import { AudioPlayer, type AudioPlayerHandle } from "@/components/audio-player";
 import { useSetBreadcrumbs } from "@/components/layout";
 import { Markdown } from "@/components/markdown";
 import { RegenerateFeedbackDialog } from "@/components/regenerate-feedback-dialog";
-import { Skeleton } from "@/components/skeleton";
 import { TranscriptViewer } from "@/components/transcript-viewer";
 import { useJobEvents } from "@/hooks/use-job-events";
 import { getTagColor } from "@/lib/badge-colors";
@@ -678,10 +683,10 @@ function RecordingDetailContent({ id }: { id: string }) {
 		recordedAtDate !== (detail.recordedAt ? toDateInputValue(detail.recordedAt) : "");
 
 	return (
-		<div className="space-y-5">
+		<div className="space-y-6">
 			<PageHeader
 				title={
-					<span className="flex min-w-0 items-center gap-2.5">
+					<span className="flex min-w-0 items-center gap-3">
 						<span className="truncate">{vm.metadata.title}</span>
 						<Badge tone={vm.metadata.status.tone} className="shrink-0">
 							{vm.metadata.status.label}
@@ -691,13 +696,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 				description={vm.metadata.description ?? undefined}
 				actions={
 					<>
-						<Button
-							size="sm"
-							variant="outline"
-							className="gap-2"
-							onClick={handleDownload}
-							disabled={downloading}
-						>
+						<Button size="sm" variant="outline" onClick={handleDownload} disabled={downloading}>
 							{downloading ? (
 								<Loader2 className="h-4 w-4 animate-spin" />
 							) : (
@@ -706,12 +705,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 							Download
 						</Button>
 						{vm.metadata.canTranscribe && (
-							<Button
-								size="sm"
-								className="gap-2"
-								onClick={handleTranscribe}
-								disabled={transcribing}
-							>
+							<Button size="sm" onClick={handleTranscribe} disabled={transcribing}>
 								{transcribing ? (
 									<Loader2 className="h-4 w-4 animate-spin" />
 								) : (
@@ -724,7 +718,6 @@ function RecordingDetailContent({ id }: { id: string }) {
 							<Button
 								size="sm"
 								variant="outline"
-								className="gap-2"
 								onClick={handleTranscribe}
 								disabled={transcribing}
 							>
@@ -741,7 +734,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 								<Button
 									size="sm"
 									variant="outline"
-									className="gap-2 text-basalt-destructive hover:text-basalt-destructive"
+									className="text-basalt-danger hover:text-basalt-danger"
 								>
 									<Trash2 className="h-4 w-4" strokeWidth={1.5} />
 									Delete
@@ -757,14 +750,10 @@ function RecordingDetailContent({ id }: { id: string }) {
 								</AlertDialogHeader>
 								<AlertDialogFooter>
 									<AlertDialogCancel>Cancel</AlertDialogCancel>
-									<AlertDialogAction
-										onClick={handleDelete}
-										disabled={deleting}
-										className="bg-basalt-destructive text-basalt-destructive-foreground hover:bg-basalt-destructive/90"
-									>
+									<AlertDialogAction onClick={handleDelete} disabled={deleting}>
 										{deleting ? (
 											<>
-												<Loader2 className="mr-2 h-4 w-4 animate-spin" />
+												<Loader2 className="h-4 w-4 animate-spin" />
 												Deleting...
 											</>
 										) : (
@@ -781,8 +770,8 @@ function RecordingDetailContent({ id }: { id: string }) {
 			{/* ── Row 1: Player + Metadata (2/3) | Properties (1/3) ── */}
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				<div className="lg:col-span-2">
-					<LayerCard className="p-4 h-full flex flex-col gap-4">
-						<p className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+					<LayerCard className="h-full flex flex-col gap-4">
+						<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 							<Play className="h-3.5 w-3.5" strokeWidth={1.5} />
 							Playback &amp; File Info
 						</p>
@@ -912,7 +901,7 @@ function NotFound() {
 			<p className="text-lg font-medium">Recording not found</p>
 			<p className="mt-1 text-sm">The recording you&apos;re looking for doesn&apos;t exist.</p>
 			<Link to="/recordings">
-				<Button variant="outline" size="sm" className="mt-4 gap-2">
+				<Button variant="outline" size="sm" className="mt-4">
 					<ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
 					Back to recordings
 				</Button>
@@ -921,7 +910,7 @@ function NotFound() {
 	);
 }
 
-/** Convert Unix ms to YYYY-MM-DD for <input type="date"> */
+/** Convert Unix ms to YYYY-MM-DD for date fields */
 function toDateInputValue(ms: number): string {
 	const d = new Date(ms);
 	const y = d.getFullYear();
@@ -929,6 +918,8 @@ function toDateInputValue(ms: number): string {
 	const day = String(d.getDate()).padStart(2, "0");
 	return `${y}-${m}-${day}`;
 }
+
+const NO_FOLDER_VALUE = "__none__";
 
 function MetadataGrid({
 	fileName,
@@ -961,11 +952,11 @@ function MetadataGrid({
 	];
 
 	return (
-		<div className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-4">
+		<div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
 			{items.map((item) => (
 				<div key={item.label}>
 					<p className="text-xs font-medium text-basalt-muted-foreground">{item.label}</p>
-					<p className="mt-0.5 text-sm text-basalt-foreground truncate">{item.value}</p>
+					<p className="mt-1 text-sm text-basalt-foreground truncate">{item.value}</p>
 				</div>
 			))}
 		</div>
@@ -977,7 +968,7 @@ function TranscribingCard({ status }: { status: string | null }) {
 		status === "PENDING" ? "Queued" : status === "RUNNING" ? "Processing" : "Submitting";
 
 	return (
-		<LayerCard className="flex items-center gap-3 p-4">
+		<LayerCard className="flex items-center gap-3">
 			<Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" strokeWidth={1.5} />
 			<div>
 				<p className="text-sm font-medium text-basalt-foreground">
@@ -996,13 +987,12 @@ function TranscribingCard({ status }: { status: string | null }) {
 
 function JobErrorCard({ message }: { message: string }) {
 	return (
-		<div className="flex items-start gap-3 rounded-xl border border-basalt-destructive/50 bg-basalt-destructive/5 p-4">
-			<AlertCircle className="h-5 w-5 shrink-0 text-basalt-destructive" strokeWidth={1.5} />
-			<div>
-				<p className="text-sm font-medium text-basalt-foreground">Transcription failed</p>
-				{message && <p className="mt-0.5 text-xs text-basalt-muted-foreground">{message}</p>}
-			</div>
-		</div>
+		<Banner
+			tone="danger"
+			title="Transcription failed"
+			description={message || undefined}
+			icon={<AlertCircle className="h-5 w-5 shrink-0" strokeWidth={1.5} />}
+		/>
 	);
 }
 
@@ -1022,8 +1012,8 @@ function JobInfoCard({
 	estimatedCost: string;
 }) {
 	return (
-		<LayerCard className="p-4 h-full">
-			<p className="flex items-center gap-1.5 mb-3 text-xs font-medium text-basalt-muted-foreground">
+		<LayerCard className="h-full">
+			<p className="flex items-center gap-2 mb-3 text-xs font-medium text-basalt-muted-foreground">
 				<Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
 				Job Details
 			</p>
@@ -1121,10 +1111,10 @@ function AiSummaryCard({
 	const buttonHandler = isRegenerate ? onRegenerate : onGenerate;
 
 	return (
-		<LayerCard className="p-4 h-full">
+		<LayerCard className="h-full">
 			<div className="flex items-center justify-between mb-3">
 				<div className="flex items-center gap-2 min-w-0">
-					<p className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+					<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 						<Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
 						AI Summary
 					</p>
@@ -1133,12 +1123,7 @@ function AiSummaryCard({
 
 				{/* Generate / Regenerate / Retry button — hidden while running */}
 				{!isRunning && (
-					<Button
-						size="sm"
-						variant="outline"
-						className="gap-1.5 h-7 text-xs"
-						onClick={buttonHandler}
-					>
+					<Button size="sm" variant="outline" onClick={buttonHandler}>
 						{status === "failed" ? (
 							<>
 								<RotateCcw className="h-3 w-3" strokeWidth={1.5} />
@@ -1176,7 +1161,7 @@ function AiSummaryCard({
 				<div>
 					<Markdown>{display ?? ""}</Markdown>
 					{isRunning && (
-						<div className="flex items-center gap-1.5 mt-2 text-basalt-muted-foreground">
+						<div className="flex items-center gap-2 mt-2 text-basalt-muted-foreground">
 							<Loader2 className="h-3 w-3 animate-spin" />
 							<span className="text-xs">{runningLabel}</span>
 						</div>
@@ -1189,11 +1174,8 @@ function AiSummaryCard({
           badge in the header is the primary signal. */}
 			{status === "failed" && !isRunning && (
 				<div className={cn("flex items-start gap-2", hasContent ? "mt-3" : "py-2")}>
-					<AlertCircle
-						className="h-4 w-4 shrink-0 text-basalt-destructive mt-0.5"
-						strokeWidth={1.5}
-					/>
-					<p className="text-sm text-basalt-destructive">
+					<AlertCircle className="h-4 w-4 shrink-0 text-basalt-danger mt-1" strokeWidth={1.5} />
+					<p className="text-sm text-basalt-danger">
 						{error ?? "Summary generation failed. Try Retry."}
 					</p>
 				</div>
@@ -1225,29 +1207,26 @@ function SaveIndicatorChip({
 	if (indicator === null) return null;
 	if (indicator === "saving") {
 		return (
-			<span className="inline-flex items-center gap-1 rounded-full bg-basalt-muted px-1.5 py-0.5 text-[10px] font-medium text-basalt-muted-foreground">
+			<Badge tone="neutral">
 				<Loader2 className="h-3 w-3 animate-spin" strokeWidth={1.5} />
 				Saving…
-			</span>
+			</Badge>
 		);
 	}
 	if (indicator === "saved") {
 		return (
-			<span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+			<Badge tone="success">
 				<CheckCircle2 className="h-3 w-3" strokeWidth={1.5} />
 				Saved
-			</span>
+			</Badge>
 		);
 	}
 	// failed
 	return (
-		<span
-			className="inline-flex items-center gap-1 rounded-full bg-basalt-destructive/15 px-1.5 py-0.5 text-[10px] font-medium text-basalt-destructive"
-			title={error ?? "Save failed"}
-		>
+		<Badge tone="danger" title={error ?? "Save failed"}>
 			<AlertCircle className="h-3 w-3" strokeWidth={1.5} />
 			Save failed
-		</span>
+		</Badge>
 	);
 }
 
@@ -1255,22 +1234,22 @@ function SaveIndicatorChip({
 
 function AiInfoCard({ provider, model }: { provider: string; model: string }) {
 	return (
-		<LayerCard className="p-4 h-full">
-			<p className="flex items-center gap-1.5 mb-3 text-xs font-medium text-basalt-muted-foreground">
+		<LayerCard className="h-full">
+			<p className="flex items-center gap-2 mb-3 text-xs font-medium text-basalt-muted-foreground">
 				<Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
 				AI Configuration
 			</p>
 			<div className="space-y-3">
 				<div>
 					<p className="text-xs text-basalt-muted-foreground">Provider</p>
-					<p className="mt-0.5 text-sm text-basalt-foreground">{provider || "Not configured"}</p>
+					<p className="mt-1 text-sm text-basalt-foreground">{provider || "Not configured"}</p>
 				</div>
 				<div>
-					<p className="flex items-center gap-1.5 text-xs text-basalt-muted-foreground">
+					<p className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
 						<Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
 						Model
 					</p>
-					<p className="mt-0.5 text-sm text-basalt-foreground font-mono">
+					<p className="mt-1 text-sm text-basalt-foreground font-mono">
 						{model || "Not configured"}
 					</p>
 				</div>
@@ -1336,17 +1315,15 @@ function EditableProperties({
 	onFolderOpenChange: (open: boolean) => void;
 	onFolderChange: (folderId: string | null) => void;
 }) {
-	const selectedFolder = allFolders.find((f) => f.id === selectedFolderId);
-
 	return (
-		<LayerCard className="p-4 h-full space-y-4">
-			<p className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+		<LayerCard className="h-full space-y-4">
+			<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 				<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
 				Properties
 			</p>
 
 			{/* Title */}
-			<div className="space-y-1.5">
+			<div className="space-y-2">
 				<label
 					htmlFor="recording-title"
 					className="text-xs font-medium text-basalt-muted-foreground"
@@ -1360,15 +1337,15 @@ function EditableProperties({
 					onChange={(e) => onTitleChange(e.target.value)}
 					onBlur={onTitleSave}
 					placeholder="Recording title"
-					className="w-full text-sm"
+					className="w-full"
 				/>
 			</div>
 
 			{/* Recorded date */}
-			<div className="space-y-1.5">
+			<div className="space-y-2">
 				<label
 					htmlFor="recording-recorded-at"
-					className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground"
+					className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground"
 				>
 					<Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
 					Recorded Date
@@ -1383,115 +1360,71 @@ function EditableProperties({
 			</div>
 
 			{/* Folder picker */}
-			<div className="space-y-1.5">
-				<span className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+			<div className="space-y-2">
+				<label
+					htmlFor="recording-folder"
+					className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground"
+				>
 					<Folder className="h-3.5 w-3.5" strokeWidth={1.5} />
 					Folder
-				</span>
-				<Popover open={folderOpen} onOpenChange={onFolderOpenChange}>
-					<PopoverTrigger asChild>
-						<Button variant="outline" size="sm" className="w-full justify-between">
-							{selectedFolder ? (
-								<span className="flex items-center gap-1.5 truncate">
-									<FolderOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
-									{selectedFolder.name}
-								</span>
-							) : (
-								<span className="text-basalt-muted-foreground">No folder</span>
-							)}
-							<ChevronsUpDown className="h-3.5 w-3.5 shrink-0 opacity-50" />
-						</Button>
-					</PopoverTrigger>
-					<PopoverContent className="w-48 p-1" align="start">
-						<div
-							className="max-h-60 overflow-y-auto space-y-0.5"
-							role="listbox"
-							aria-label="Folders"
-						>
-							<button
-								type="button"
-								role="option"
-								aria-selected={selectedFolderId === null}
-								onClick={() => onFolderChange(null)}
-								className="flex w-full items-center gap-2 rounded-basalt-control px-2 py-1.5 text-sm text-left transition-colors hover:bg-basalt-accent"
-							>
-								<Check
-									className={`h-3.5 w-3.5 shrink-0 ${selectedFolderId === null ? "opacity-100" : "opacity-0"}`}
-								/>
-								<span className="text-basalt-muted-foreground">No folder</span>
-							</button>
-							{allFolders.map((folder) => (
-								<button
-									key={folder.id}
-									type="button"
-									role="option"
-									aria-selected={selectedFolderId === folder.id}
-									onClick={() => onFolderChange(folder.id)}
-									className="flex w-full items-center gap-2 rounded-basalt-control px-2 py-1.5 text-sm text-left transition-colors hover:bg-basalt-accent"
-								>
-									<Check
-										className={`h-3.5 w-3.5 shrink-0 ${selectedFolderId === folder.id ? "opacity-100" : "opacity-0"}`}
-									/>
-									<span className="truncate">{folder.name}</span>
-								</button>
-							))}
-						</div>
-					</PopoverContent>
-				</Popover>
+				</label>
+				<Select
+					open={folderOpen}
+					onOpenChange={onFolderOpenChange}
+					value={selectedFolderId ?? NO_FOLDER_VALUE}
+					onValueChange={(value) => onFolderChange(value === NO_FOLDER_VALUE ? null : value)}
+				>
+					<SelectTrigger id="recording-folder" size="sm" className="w-full">
+						<SelectValue placeholder="No folder" />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value={NO_FOLDER_VALUE}>No folder</SelectItem>
+						{allFolders.map((folder) => (
+							<SelectItem key={folder.id} value={folder.id}>
+								{folder.name}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
 			</div>
 
 			{/* Tags */}
-			<div className="space-y-1.5">
-				<span className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+			<div className="space-y-2">
+				<span className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 					<Tag className="h-3.5 w-3.5" strokeWidth={1.5} />
 					Tags
 				</span>
-				<div className="flex flex-wrap items-center gap-1.5">
+				<div className="flex flex-wrap items-center gap-2">
 					{selectedTagIds.map((tagId) => {
 						const tag = allTags.find((t) => t.id === tagId);
 						if (!tag) return null;
-						const color = getTagColor(tag.name);
 						return (
-							// biome-ignore lint/a11y/useSemanticElements: tag chip must remain inline for flow layout; keyboard support is provided
-							<span
+							<Badge
 								key={tag.id}
-								className={cn(
-									"inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium cursor-pointer",
-									color.bg,
-									color.text,
-								)}
-								role="button"
-								tabIndex={0}
-								onClick={() => onToggleTag(tag.id)}
-								onKeyDown={(e) => {
-									if (e.key === "Enter" || e.key === " ") {
-										e.preventDefault();
-										onToggleTag(tag.id);
-									}
-								}}
+								onDismiss={() => onToggleTag(tag.id)}
+								dismissLabel={`Remove tag ${tag.name}`}
 							>
 								{tag.name}
-								<X className="h-3 w-3" strokeWidth={1.5} />
-							</span>
+							</Badge>
 						);
 					})}
 					<Popover open={tagsOpen} onOpenChange={onTagsOpenChange}>
 						<PopoverTrigger asChild>
-							<Button variant="outline" size="sm" className="gap-1.5 h-7">
+							<Button variant="outline" size="sm">
 								<Plus className="h-3.5 w-3.5" strokeWidth={1.5} />
 								Add tag
 							</Button>
 						</PopoverTrigger>
 						<PopoverContent className="w-56 p-0" align="start">
-							<div className="border-b border-basalt-border p-1.5">
+							<div className="border-b border-basalt-border p-2">
 								<Input
+									size="sm"
 									placeholder="Search tags..."
 									value={newTagName}
 									onChange={(e) => onNewTagNameChange(e.target.value)}
-									className="h-8 text-sm"
 								/>
 							</div>
-							<div className="max-h-60 overflow-y-auto p-1 space-y-0.5">
+							<div className="max-h-60 overflow-y-auto p-1 space-y-1">
 								{(() => {
 									const query = newTagName.trim().toLowerCase();
 									const filteredTags = query
@@ -1501,25 +1434,26 @@ function EditableProperties({
 									return (
 										<>
 											{filteredTags.length === 0 && !query && (
-												<p className="px-2 py-1.5 text-sm text-basalt-muted-foreground">
+												<p className="px-2 py-2 text-sm text-basalt-muted-foreground">
 													No tags found.
 												</p>
 											)}
 											{filteredTags.map((tag) => {
 												const color = getTagColor(tag.name);
 												return (
-													<button
+													<Button
 														key={tag.id}
-														type="button"
+														variant="ghost"
+														size="sm"
 														onClick={() => onToggleTag(tag.id)}
-														className="flex w-full items-center gap-2 rounded-basalt-control px-2 py-1.5 text-sm text-left transition-colors hover:bg-basalt-accent"
+														className="w-full justify-start font-normal"
 													>
 														<Check
 															className={`h-3.5 w-3.5 shrink-0 ${selectedTagIds.includes(tag.id) ? "opacity-100" : "opacity-0"}`}
 														/>
-														<span className={cn("h-2.5 w-2.5 rounded-full shrink-0", color.bg)} />
+														<span className={cn("h-2 w-2 rounded-full shrink-0", color.dot)} />
 														<span className="truncate">{tag.name}</span>
-													</button>
+													</Button>
 												);
 											})}
 											{newTagName.trim() && !exactMatch && (
@@ -1527,15 +1461,16 @@ function EditableProperties({
 													{filteredTags.length > 0 && (
 														<div className="my-1 h-px bg-basalt-border" />
 													)}
-													<button
-														type="button"
+													<Button
+														variant="ghost"
+														size="sm"
 														onClick={onCreateTag}
 														disabled={creatingTag}
-														className="flex w-full items-center gap-2 rounded-basalt-control px-2 py-1.5 text-sm text-left text-basalt-muted-foreground transition-colors hover:bg-basalt-accent hover:text-basalt-foreground"
+														className="w-full justify-start font-normal text-basalt-muted-foreground"
 													>
 														<Plus className="h-3.5 w-3.5 shrink-0" />
 														Create &ldquo;{newTagName.trim()}&rdquo;
-													</button>
+													</Button>
 												</>
 											)}
 										</>
@@ -1548,10 +1483,10 @@ function EditableProperties({
 			</div>
 
 			{/* Notes */}
-			<div className="space-y-1.5">
+			<div className="space-y-2">
 				<label
 					htmlFor="recording-notes"
-					className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground"
+					className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground"
 				>
 					<StickyNote className="h-3.5 w-3.5" strokeWidth={1.5} />
 					Notes
@@ -1563,14 +1498,14 @@ function EditableProperties({
 					onChange={(e) => onNotesChange(e.target.value)}
 					onBlur={onNotesSave}
 					placeholder="Add notes about this recording..."
-					className="min-h-20 text-sm"
+					className="min-h-20"
 				/>
 			</div>
 
 			{/* Save button */}
 			<Button
 				size="sm"
-				className="w-full gap-1.5"
+				className="w-full"
 				onClick={onSaveAll}
 				disabled={!isDirty || titleSaving || notesSaving}
 			>
@@ -1589,22 +1524,22 @@ function EditableProperties({
 
 function RecordingDetailSkeleton() {
 	return (
-		<div className="space-y-5">
+		<div className="space-y-6">
 			{/* Back link */}
-			<Skeleton className="h-4 w-40" />
+			<Skeleton width={160} height={16} />
 
 			{/* Header row: title + description on the left, action buttons on the right */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
 				<div className="min-w-0 space-y-2">
-					<div className="flex items-center gap-2.5">
-						<Skeleton className="h-7 w-40 sm:w-64" />
-						<Skeleton className="h-5 w-20 rounded-full" />
+					<div className="flex items-center gap-3">
+						<Skeleton width={224} height={28} />
+						<Skeleton width={80} height={20} className="rounded-basalt-full" />
 					</div>
-					<Skeleton className="h-4 w-full max-w-[24rem]" />
+					<Skeleton height={16} className="max-w-96" />
 				</div>
 				<div className="flex shrink-0 flex-wrap gap-2">
 					{Array.from({ length: 3 }, (_, i) => `hdr-btn-${i}`).map((key) => (
-						<Skeleton key={key} className="h-8 w-24 rounded-md" />
+						<Skeleton key={key} variant="block" width={96} height={32} />
 					))}
 				</div>
 			</div>
@@ -1612,34 +1547,34 @@ function RecordingDetailSkeleton() {
 			{/* Row 1: Playback + File Info (2/3) | Properties (1/3) */}
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				<div className="lg:col-span-2">
-					<LayerCard className="p-4 h-full flex flex-col gap-4">
-						<Skeleton className="h-3 w-40" />
+					<LayerCard className="h-full flex flex-col gap-4">
+						<Skeleton width={160} height={12} />
 						{/* Player row */}
 						<div className="flex items-center gap-3">
-							<Skeleton className="h-10 w-10 rounded-full" />
-							<Skeleton className="h-2 flex-1 rounded-full" />
-							<Skeleton className="h-4 w-14" />
+							<Skeleton variant="circle" width={40} height={40} />
+							<Skeleton height={8} className="flex-1 rounded-basalt-full" />
+							<Skeleton width={56} height={16} />
 						</div>
 						{/* Metadata grid (mirrors 2×4 layout on lg) */}
 						<div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
 							{Array.from({ length: 8 }, (_, i) => `meta-${i}`).map((key) => (
-								<div key={key} className="space-y-1.5">
-									<Skeleton className="h-3 w-16" />
-									<Skeleton className="h-4 w-24" />
+								<div key={key} className="space-y-2">
+									<Skeleton width={64} height={12} />
+									<Skeleton width={96} height={16} />
 								</div>
 							))}
 						</div>
 					</LayerCard>
 				</div>
 				<div className="lg:col-span-1">
-					<LayerCard className="p-4 h-full space-y-4">
+					<LayerCard className="h-full space-y-4">
 						{Array.from({ length: 4 }, (_, i) => `prop-${i}`).map((key) => (
-							<div key={key} className="space-y-1.5">
-								<Skeleton className="h-3 w-16" />
-								<Skeleton className="h-9 w-full rounded-md" />
+							<div key={key} className="space-y-2">
+								<Skeleton width={64} height={12} />
+								<Skeleton variant="block" height={36} />
 							</div>
 						))}
-						<Skeleton className="h-9 w-24 rounded-md" />
+						<Skeleton variant="block" width={96} height={36} />
 					</LayerCard>
 				</div>
 			</div>

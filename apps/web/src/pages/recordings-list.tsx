@@ -16,8 +16,13 @@ import {
 	Badge,
 	Button,
 } from "@nocoo/basalt";
+import { Empty } from "@nocoo/basalt/components/empty";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { TagBadge } from "@nocoo/basalt/components/tag-badge";
+import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-group";
 import {
 	ArrowUpDown,
 	CheckSquare,
@@ -37,7 +42,6 @@ import { useSearchParams } from "react-router";
 import { useSetBreadcrumbs } from "@/components/layout";
 import { RecordingListItem } from "@/components/recording-list-item";
 import { RecordingTileCard } from "@/components/recording-tile-card";
-import { Skeleton } from "@/components/skeleton";
 import { UploadDialog } from "@/components/upload-dialog";
 import { useJobEvents } from "@/hooks/use-job-events";
 import {
@@ -263,58 +267,41 @@ function RecordingsPageInner() {
 					title="Recordings"
 					actions={
 						<>
-							<div className="flex items-center overflow-hidden rounded-lg border border-basalt-border">
-								<button
-									type="button"
-									onClick={() => setViewMode("list")}
-									className={cn(
-										"flex h-8 w-8 items-center justify-center transition-colors",
-										viewMode === "list"
-											? "bg-basalt-accent text-basalt-foreground"
-											: "text-basalt-muted-foreground hover:bg-basalt-accent/50 hover:text-basalt-foreground",
-									)}
-									aria-label="List view"
-								>
+							<ToggleGroup
+								type="single"
+								appearance="surface"
+								value={viewMode}
+								onValueChange={(value) => {
+									if (value === "list" || value === "tile") setViewMode(value);
+								}}
+								aria-label="View mode"
+							>
+								<ToggleGroupItem value="list" aria-label="List view">
 									<List className="h-4 w-4" strokeWidth={1.5} />
-								</button>
-								<button
-									type="button"
-									onClick={() => setViewMode("tile")}
-									className={cn(
-										"flex h-8 w-8 items-center justify-center transition-colors",
-										viewMode === "tile"
-											? "bg-basalt-accent text-basalt-foreground"
-											: "text-basalt-muted-foreground hover:bg-basalt-accent/50 hover:text-basalt-foreground",
-									)}
-									aria-label="Grid view"
-								>
+								</ToggleGroupItem>
+								<ToggleGroupItem value="tile" aria-label="Grid view">
 									<LayoutGrid className="h-4 w-4" strokeWidth={1.5} />
-								</button>
-							</div>
+								</ToggleGroupItem>
+							</ToggleGroup>
 							<Button
-								variant={showFilters ? "secondary" : "outline"}
+								variant={showFilters ? "secondary" : "ghost"}
 								size="sm"
-								className="gap-1.5"
+								aria-pressed={showFilters}
 								onClick={() => setShowFilters((v) => !v)}
 							>
 								<SlidersHorizontal className="h-4 w-4" strokeWidth={1.5} />
 								Filters
-								{statusFilter !== "all" && (
-									<span className="flex h-4 w-4 items-center justify-center rounded-full bg-basalt-primary text-[10px] text-basalt-primary-foreground">
-										1
-									</span>
-								)}
+								{statusFilter !== "all" && <Badge variant="solid">1</Badge>}
 							</Button>
 							{manageMode ? (
-								<Button variant="secondary" size="sm" className="gap-1.5" onClick={exitManageMode}>
+								<Button variant="secondary" size="sm" onClick={exitManageMode}>
 									<X className="h-4 w-4" strokeWidth={1.5} />
 									Done
 								</Button>
 							) : (
 								<Button
-									variant="outline"
+									variant="ghost"
 									size="sm"
-									className="gap-1.5"
 									onClick={enterManageMode}
 									disabled={listVM.isEmpty}
 								>
@@ -323,7 +310,7 @@ function RecordingsPageInner() {
 								</Button>
 							)}
 							{!manageMode && (
-								<Button size="sm" className="gap-2" onClick={() => setShowUpload(true)}>
+								<Button size="sm" onClick={() => setShowUpload(true)}>
 									<Mic className="h-4 w-4" strokeWidth={1.5} />
 									Upload
 								</Button>
@@ -334,13 +321,12 @@ function RecordingsPageInner() {
 
 				{/* Manage mode toolbar */}
 				{manageMode && (
-					<div className="space-y-3 rounded-lg border border-basalt-primary/20 bg-basalt-primary/5 p-3">
+					<LayerCard padding="sm" outlined className="space-y-3">
 						{/* Selection controls */}
 						<div className="flex items-center gap-2 flex-wrap">
 							<Button
 								variant="outline"
 								size="sm"
-								className="gap-1.5"
 								onClick={selectedIds.size === listVM.cards.length ? deselectAll : selectAll}
 							>
 								{selectedIds.size === listVM.cards.length ? (
@@ -356,15 +342,15 @@ function RecordingsPageInner() {
 							{/* Preset filters */}
 							<span className="text-xs text-basalt-muted-foreground">Quick select:</span>
 							{BULK_FILTER_PRESETS.map((preset) => (
-								<Badge
+								<Button
 									key={preset.id}
-									variant="soft"
-									className="cursor-pointer"
+									variant="outline"
+									size="sm"
 									title={preset.description}
 									onClick={() => applyPresetFilter(preset.id)}
 								>
 									{preset.label}
-								</Badge>
+								</Button>
 							))}
 						</div>
 
@@ -378,7 +364,6 @@ function RecordingsPageInner() {
 							<Button
 								variant="destructive"
 								size="sm"
-								className="gap-1.5"
 								disabled={selectedIds.size === 0}
 								onClick={() => setShowDeleteDialog(true)}
 							>
@@ -386,43 +371,33 @@ function RecordingsPageInner() {
 								Delete selected
 							</Button>
 						</div>
-					</div>
+					</LayerCard>
 				)}
 
 				{/* Filters panel */}
 				{showFilters && (
-					<div className="space-y-3 rounded-lg border border-basalt-border p-3">
+					<LayerCard padding="sm" outlined className="space-y-3">
 						{/* Status filter */}
-						<div>
-							<p className="mb-1.5 text-xs font-medium text-basalt-muted-foreground">Status</p>
-							<div className="flex flex-wrap gap-1.5">
-								{STATUS_OPTIONS.map((opt) => (
-									<Badge
-										key={opt.value}
-										variant={statusFilter === opt.value ? "solid" : "soft"}
-										className="cursor-pointer"
-										onClick={() => {
-											setStatusFilter(opt.value);
-											setPage(1);
-										}}
-									>
-										{opt.label}
-									</Badge>
-								))}
-							</div>
-						</div>
+						<SegmentControl
+							legend="Status"
+							value={statusFilter}
+							onValueChange={(value) => {
+								setStatusFilter(value as RecordingStatus | "all");
+								setPage(1);
+							}}
+							options={STATUS_OPTIONS}
+						/>
 
 						{/* Sort */}
 						<div>
-							<p className="mb-1.5 text-xs font-medium text-basalt-muted-foreground">Sort by</p>
+							<p className="mb-2 text-xs font-medium text-basalt-muted-foreground">Sort by</p>
 							{/* biome-ignore lint/a11y/useSemanticElements: fieldset carries default form styles that fight the compact chip layout; role="group" is semantically equivalent */}
-							<div className="flex flex-wrap gap-1.5" role="group" aria-label="Sort options">
+							<div className="flex flex-wrap gap-2" role="group" aria-label="Sort options">
 								{SORT_OPTIONS.map((opt) => (
-									<Badge
+									<Button
 										key={opt.value}
-										variant={sortField === opt.value ? "solid" : "soft"}
-										className="cursor-pointer gap-1"
-										role="button"
+										variant={sortField === opt.value ? "secondary" : "ghost"}
+										size="sm"
 										aria-pressed={sortField === opt.value}
 										aria-label={
 											sortField === opt.value
@@ -436,7 +411,7 @@ function RecordingsPageInner() {
 											<ArrowUpDown className="h-3 w-3" strokeWidth={1.5} />
 										)}
 										{sortField === opt.value && (sortDirection === "asc" ? " ↑" : " ↓")}
-									</Badge>
+									</Button>
 								))}
 							</div>
 						</div>
@@ -444,17 +419,15 @@ function RecordingsPageInner() {
 						{/* Tag filter */}
 						{tags.length > 0 && (
 							<div>
-								<p className="mb-1.5 text-xs font-medium text-basalt-muted-foreground">Tags</p>
-								<div className="flex flex-wrap gap-1.5">
+								<p className="mb-2 text-xs font-medium text-basalt-muted-foreground">Tags</p>
+								<div className="flex flex-wrap gap-2">
 									{tags.map((tag) => (
-										<Badge key={tag.id} variant="outline" className="cursor-pointer text-[10px]">
-											{tag.name}
-										</Badge>
+										<TagBadge key={tag.id} name={tag.name} colorKey={tag.name} size="sm" />
 									))}
 								</div>
 							</div>
 						)}
-					</div>
+					</LayerCard>
 				)}
 
 				{/* Results summary */}
@@ -471,15 +444,15 @@ function RecordingsPageInner() {
 					viewMode === "list" ? (
 						<div className="space-y-2">
 							{Array.from({ length: 5 }, (_, i) => `list-skeleton-${i}`).map((key) => (
-								<LayerCard key={key} className="flex items-start gap-3 p-4">
-									<Skeleton className="h-10 w-10 rounded-lg shrink-0" />
+								<LayerCard key={key} className="flex items-start gap-3">
+									<Skeleton variant="block" width={40} height={40} className="shrink-0" />
 									<div className="flex-1 space-y-2">
-										<Skeleton className="h-4 w-3/5" />
-										<Skeleton className="h-3 w-24" />
+										<Skeleton width="60%" height={16} />
+										<Skeleton width={96} height={12} />
 										<div className="flex gap-3">
-											<Skeleton className="h-3 w-16" />
-											<Skeleton className="h-3 w-14" />
-											<Skeleton className="h-3 w-20" />
+											<Skeleton width={64} height={12} />
+											<Skeleton width={56} height={12} />
+											<Skeleton width={80} height={12} />
 										</div>
 									</div>
 								</LayerCard>
@@ -488,33 +461,34 @@ function RecordingsPageInner() {
 					) : (
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 							{Array.from({ length: 6 }, (_, i) => `tile-skeleton-${i}`).map((key) => (
-								<LayerCard key={key} className="flex flex-col p-4 h-[180px]">
+								<LayerCard key={key} className="flex flex-col h-44">
 									<div className="flex items-center justify-between mb-3">
-										<Skeleton className="h-9 w-9 rounded-lg" />
-										<Skeleton className="h-5 w-16 rounded-full" />
+										<Skeleton variant="block" width={36} height={36} />
+										<Skeleton width={64} height={20} className="rounded-basalt-full" />
 									</div>
-									<Skeleton className="h-4 w-3/4 mb-2" />
-									<Skeleton className="h-3 w-full mb-1" />
-									<Skeleton className="h-3 w-2/3" />
+									<Skeleton width="75%" height={16} className="mb-2" />
+									<Skeleton height={12} className="mb-1" />
+									<Skeleton width="66%" height={12} />
 									<div className="flex-1" />
 									<div className="flex gap-3 mt-2">
-										<Skeleton className="h-3 w-14" />
-										<Skeleton className="h-3 w-14" />
+										<Skeleton width={56} height={12} />
+										<Skeleton width={56} height={12} />
 									</div>
 								</LayerCard>
 							))}
 						</div>
 					)
 				) : listVM.isEmpty && !loading ? (
-					<div className="flex flex-1 flex-col items-center justify-center text-basalt-muted-foreground">
-						<Mic className="h-12 w-12 mb-3" strokeWidth={1} />
-						<p className="text-sm">No recordings found</p>
-						<p className="text-xs mt-1">
-							{statusFilter !== "all" || folderParam !== null
+					<Empty
+						title="No recordings found"
+						description={
+							statusFilter !== "all" || folderParam !== null
 								? "Try adjusting your filters"
-								: "Upload your first recording to get started"}
-						</p>
-					</div>
+								: "Upload your first recording to get started"
+						}
+						icon={<Mic className="h-8 w-8" strokeWidth={1.5} />}
+						className="flex-1"
+					/>
 				) : viewMode === "list" ? (
 					<div className="space-y-2">
 						{listVM.cards.map((card, i) => (
@@ -598,7 +572,7 @@ function RecordingsPageInner() {
 							permanently deleted:
 						</AlertDialogDescription>
 					</AlertDialogHeader>
-					<LayerCard.Well className="max-h-40 overflow-y-auto p-2">
+					<LayerCard.Well className="max-h-40 overflow-y-auto">
 						<ul className="space-y-1">
 							{selectedItems.map((item) => (
 								<li key={item.id} className="text-sm text-basalt-foreground truncate">

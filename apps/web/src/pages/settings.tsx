@@ -1,15 +1,15 @@
 import { Badge, Button, Input, Label, toast } from "@nocoo/basalt";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { ClipboardText } from "@nocoo/basalt/components/clipboard-text";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { SensitiveInput } from "@nocoo/basalt/components/sensitive-input";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import {
 	Check,
-	CheckCircle2,
 	CloudUpload,
-	Copy,
 	Database,
 	Download,
-	Eye,
-	EyeOff,
 	FolderOpen,
 	History,
 	KeyRound,
@@ -25,12 +25,10 @@ import {
 	Upload,
 	Webhook,
 	X,
-	XCircle,
 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useSetBreadcrumbs } from "@/components/layout";
-import { Skeleton } from "@/components/skeleton";
 import { getTagColor } from "@/lib/badge-colors";
 import { cn } from "@/lib/utils";
 
@@ -92,22 +90,23 @@ function EditableItem({
 	if (editing) {
 		return (
 			<div className="flex items-center gap-2">
-				{colorDot && <span className={cn("h-2.5 w-2.5 rounded-full shrink-0", colorDot)} />}
+				{colorDot && <span className={cn("h-2 w-2 rounded-full shrink-0", colorDot)} />}
 				<Input
+					size="sm"
 					value={editName}
 					onChange={(e) => setEditName(e.target.value)}
 					onKeyDown={(e) => {
 						if (e.key === "Enter") handleSave();
 						if (e.key === "Escape") handleCancel();
 					}}
-					className="h-7 text-sm flex-1"
+					className="flex-1"
 					autoFocus
 					disabled={saving}
 				/>
 				<Button
 					variant="ghost"
-					size="sm"
-					className="h-7 w-7 p-0"
+					size="icon-sm"
+					aria-label={`Save ${name}`}
 					onClick={handleSave}
 					disabled={saving}
 				>
@@ -119,8 +118,8 @@ function EditableItem({
 				</Button>
 				<Button
 					variant="ghost"
-					size="sm"
-					className="h-7 w-7 p-0"
+					size="icon-sm"
+					aria-label={`Cancel editing ${name}`}
 					onClick={handleCancel}
 					disabled={saving}
 				>
@@ -132,16 +131,22 @@ function EditableItem({
 
 	return (
 		<div className="group flex items-center gap-2">
-			{colorDot && <span className={cn("h-2.5 w-2.5 rounded-full shrink-0", colorDot)} />}
+			{colorDot && <span className={cn("h-2 w-2 rounded-full shrink-0", colorDot)} />}
 			<span className="text-sm text-basalt-foreground flex-1 truncate">{name}</span>
-			<div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-				<Button variant="ghost" size="sm" className="h-7 w-7 p-0" onClick={() => setEditing(true)}>
+			<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={`Rename ${name}`}
+					onClick={() => setEditing(true)}
+				>
 					<Pencil className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</Button>
 				<Button
 					variant="ghost"
-					size="sm"
-					className="h-7 w-7 p-0 text-basalt-destructive hover:text-basalt-destructive"
+					size="icon-sm"
+					aria-label={`Delete ${name}`}
+					className="text-basalt-danger hover:text-basalt-danger"
 					onClick={handleDelete}
 					disabled={deleting}
 				>
@@ -180,19 +185,19 @@ function InlineCreateForm({
 	return (
 		<div className="flex items-center gap-2 pt-2 border-t border-basalt-border">
 			<Input
+				size="sm"
 				value={name}
 				onChange={(e) => setName(e.target.value)}
 				onKeyDown={(e) => {
 					if (e.key === "Enter") handleCreate();
 				}}
 				placeholder={placeholder}
-				className="h-7 text-sm flex-1"
+				className="flex-1"
 				disabled={creating}
 			/>
 			<Button
 				variant="outline"
 				size="sm"
-				className="h-7 gap-1 text-xs"
 				onClick={handleCreate}
 				disabled={creating || !name.trim()}
 			>
@@ -326,27 +331,27 @@ function OrganizationSection() {
 
 	if (loading) {
 		return (
-			<LayerCard className="p-5">
+			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton className="h-9 w-9 rounded-lg" />
-					<div className="space-y-1.5">
-						<Skeleton className="h-4 w-28" />
-						<Skeleton className="h-3 w-64" />
+					<Skeleton variant="block" width={36} height={36} />
+					<div className="space-y-2">
+						<Skeleton width={112} height={16} />
+						<Skeleton width={256} height={12} />
 					</div>
 				</div>
 				<div className="grid gap-6 lg:grid-cols-2">
 					{Array.from({ length: 2 }, (_, colIdx) => `org-col-${colIdx}`).map((colKey) => (
 						<div key={colKey} className="space-y-3">
 							<div className="flex items-center gap-2">
-								<Skeleton className="h-3.5 w-3.5 rounded-sm" />
-								<Skeleton className="h-3 w-16" />
+								<Skeleton width={14} height={14} />
+								<Skeleton width={64} height={12} />
 							</div>
 							<div className="space-y-2">
 								{Array.from({ length: 3 }, (_, i) => `${colKey}-row-${i}`).map((rowKey) => (
-									<Skeleton key={rowKey} className="h-6 w-full" />
+									<Skeleton key={rowKey} height={24} />
 								))}
 							</div>
-							<Skeleton className="h-8 w-full rounded-md" />
+							<Skeleton variant="block" height={32} />
 						</div>
 					))}
 				</div>
@@ -355,9 +360,9 @@ function OrganizationSection() {
 	}
 
 	return (
-		<LayerCard className="p-5">
+		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<FolderOpen className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div>
@@ -378,7 +383,7 @@ function OrganizationSection() {
 						</h3>
 						<span className="text-xs text-basalt-muted-foreground">({folders.length})</span>
 					</div>
-					<div className="space-y-1.5">
+					<div className="space-y-2">
 						{folders.length === 0 && (
 							<p className="text-xs text-basalt-muted-foreground py-2">No folders yet.</p>
 						)}
@@ -403,7 +408,7 @@ function OrganizationSection() {
 						</h3>
 						<span className="text-xs text-basalt-muted-foreground">({tags.length})</span>
 					</div>
-					<div className="space-y-1.5">
+					<div className="space-y-2">
 						{tags.length === 0 && (
 							<p className="text-xs text-basalt-muted-foreground py-2">No tags yet.</p>
 						)}
@@ -415,7 +420,7 @@ function OrganizationSection() {
 									name={tag.name}
 									onRename={(name) => renameTag(tag.id, name)}
 									onDelete={() => deleteTag(tag.id)}
-									colorDot={color.bg}
+									colorDot={color.dot}
 								/>
 							);
 						})}
@@ -501,9 +506,9 @@ function BackupSection() {
 	const busy = exporting || importing;
 
 	return (
-		<LayerCard className="p-5">
+		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<Database className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div>
@@ -515,13 +520,7 @@ function BackupSection() {
 			</div>
 
 			<div className="flex flex-wrap gap-3">
-				<Button
-					variant="outline"
-					size="sm"
-					className="gap-2"
-					onClick={handleExport}
-					disabled={busy}
-				>
+				<Button variant="outline" size="sm" onClick={handleExport} disabled={busy}>
 					{exporting ? (
 						<Loader2 className="h-3.5 w-3.5 animate-spin" />
 					) : (
@@ -530,7 +529,7 @@ function BackupSection() {
 					Export Backup
 				</Button>
 
-				<input
+				<Input
 					ref={fileInputRef}
 					type="file"
 					accept=".json"
@@ -543,7 +542,6 @@ function BackupSection() {
 				<Button
 					variant="outline"
 					size="sm"
-					className="gap-2"
 					onClick={() => fileInputRef.current?.click()}
 					disabled={busy}
 				>
@@ -612,13 +610,9 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 	);
 }
 
-function EnvironmentBadge({ environment, className }: { environment: string; className?: string }) {
+function EnvironmentBadge({ environment }: { environment: string }) {
 	const isProd = environment.toLowerCase() === "prod";
-	return (
-		<Badge tone={isProd ? "info" : "success"} className={className}>
-			{environment.toUpperCase()}
-		</Badge>
-	);
+	return <Badge tone={isProd ? "info" : "success"}>{environment.toUpperCase()}</Badge>;
 }
 
 function formatFileSize(bytes: number): string {
@@ -652,7 +646,6 @@ function BackySection() {
 	const [apiKey, setApiKey] = useState("");
 	const [hasApiKey, setHasApiKey] = useState(false);
 	const [apiKeyChanged, setApiKeyChanged] = useState(false);
-	const [showApiKey, setShowApiKey] = useState(false);
 	const [saved, setSaved] = useState(false);
 	const [testing, setTesting] = useState(false);
 	const [testStatus, setTestStatus] = useState<"idle" | "success" | "error">("idle");
@@ -798,41 +791,41 @@ function BackySection() {
 
 	if (loading) {
 		return (
-			<LayerCard className="p-5">
+			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton className="h-9 w-9 rounded-lg" />
-					<div className="space-y-1.5">
-						<Skeleton className="h-4 w-32" />
-						<Skeleton className="h-3 w-56" />
+					<Skeleton variant="block" width={36} height={36} />
+					<div className="space-y-2">
+						<Skeleton width={128} height={16} />
+						<Skeleton width={224} height={12} />
 					</div>
 				</div>
 				<div className="space-y-3 mb-4">
 					{Array.from({ length: 2 }, (_, i) => `backy-field-${i}`).map((key) => (
-						<div key={key} className="space-y-1.5">
-							<Skeleton className="h-3 w-24" />
-							<Skeleton className="h-9 w-full rounded-md" />
+						<div key={key} className="space-y-2">
+							<Skeleton width={96} height={12} />
+							<Skeleton variant="block" height={36} />
 						</div>
 					))}
 				</div>
 				<div className="flex gap-2">
-					<Skeleton className="h-8 w-20 rounded-md" />
-					<Skeleton className="h-8 w-24 rounded-md" />
-					<Skeleton className="h-8 w-24 rounded-md" />
+					<Skeleton variant="block" width={80} height={32} />
+					<Skeleton variant="block" width={96} height={32} />
+					<Skeleton variant="block" width={96} height={32} />
 				</div>
 			</LayerCard>
 		);
 	}
 
 	return (
-		<LayerCard className="p-5">
+		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<CloudUpload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div className="flex-1">
 					<div className="flex items-center gap-2">
 						<h2 className="text-sm font-medium text-basalt-foreground">Remote Backup</h2>
-						<EnvironmentBadge environment={environment} className="px-1.5 py-0 text-[10px]" />
+						<EnvironmentBadge environment={environment} />
 					</div>
 					<p className="text-xs text-basalt-muted-foreground">
 						Push a full backup to Backy for off-site storage.
@@ -842,7 +835,7 @@ function BackySection() {
 
 			{/* Config + actions */}
 			<div className="space-y-3 mb-4">
-				<div>
+				<div className="space-y-2">
 					<Label className="text-sm" htmlFor="backy-url">
 						Webhook URL
 					</Label>
@@ -851,46 +844,26 @@ function BackySection() {
 						value={webhookUrl}
 						onChange={(e) => setWebhookUrl(e.target.value)}
 						placeholder="https://backy.example.com/api/webhook/..."
-						className="mt-1"
 					/>
 				</div>
-				<div>
+				<div className="space-y-2">
 					<Label className="text-sm" htmlFor="backy-key">
 						API Key
 					</Label>
-					<div className="relative mt-1">
-						<Input
-							id="backy-key"
-							type={showApiKey ? "text" : "password"}
-							value={apiKey}
-							onChange={(e) => {
-								setApiKey(e.target.value);
-								setApiKeyChanged(true);
-							}}
-							placeholder={hasApiKey ? "••••••••••••" : "Enter your API key"}
-							className="pr-9"
-						/>
-						<button
-							type="button"
-							onClick={() => setShowApiKey(!showApiKey)}
-							className="absolute right-2 top-1/2 -translate-y-1/2 text-basalt-muted-foreground hover:text-basalt-foreground"
-						>
-							{showApiKey ? (
-								<EyeOff className="h-3.5 w-3.5" strokeWidth={1.5} />
-							) : (
-								<Eye className="h-3.5 w-3.5" strokeWidth={1.5} />
-							)}
-						</button>
-					</div>
+					<SensitiveInput
+						id="backy-key"
+						value={apiKey}
+						onChange={(e) => {
+							setApiKey(e.target.value);
+							setApiKeyChanged(true);
+						}}
+						placeholder={hasApiKey ? "••••••••••••" : "Enter your API key"}
+						revealLabel="Show API key"
+						hideLabel="Hide API key"
+					/>
 				</div>
 				<div className="flex items-center gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						className="gap-2"
-						onClick={handleSave}
-						disabled={saving}
-					>
+					<Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
 						{saving ? (
 							<Loader2 className="h-3.5 w-3.5 animate-spin" />
 						) : saved ? (
@@ -903,7 +876,6 @@ function BackySection() {
 					<Button
 						variant="outline"
 						size="sm"
-						className="gap-2"
 						onClick={handleTest}
 						disabled={testing || !configured}
 					>
@@ -915,21 +887,20 @@ function BackySection() {
 						Test Connection
 					</Button>
 					{testStatus === "success" && (
-						<Badge tone="success" className="text-xs">
-							<Check className="mr-1 h-3 w-3" />
+						<Badge tone="success">
+							<Check className="h-3 w-3" />
 							Connected
 						</Badge>
 					)}
 					{testStatus === "error" && (
-						<Badge tone="danger" className="text-xs">
-							<X className="mr-1 h-3 w-3" />
+						<Badge tone="danger">
+							<X className="h-3 w-3" />
 							{testError}
 						</Badge>
 					)}
 					<Button
 						variant="outline"
 						size="sm"
-						className="gap-2"
 						onClick={handlePush}
 						disabled={pushing || !configured}
 					>
@@ -947,30 +918,16 @@ function BackySection() {
 			{result && (
 				<div className="space-y-3 border-t border-basalt-border pt-4">
 					{/* Status banner */}
-					<div
-						className={cn(
-							"flex items-center gap-2 rounded-lg px-3 py-2 text-sm",
-							result.success
-								? "bg-green-500/10 text-green-700 dark:text-green-400"
-								: "bg-basalt-destructive/10 text-basalt-destructive",
-						)}
-					>
-						{result.success ? (
-							<CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-						) : (
-							<XCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-						)}
-						<span className="font-medium">
-							{result.success ? "Backup pushed successfully" : result.error || "Push failed"}
-						</span>
-						{result.durationMs != null && (
-							<span className="ml-auto text-xs opacity-70">{result.durationMs}ms</span>
-						)}
-					</div>
+					<Banner
+						tone={result.success ? "success" : "danger"}
+						size="sm"
+						title={result.success ? "Backup pushed successfully" : result.error || "Push failed"}
+						description={result.durationMs != null ? `${result.durationMs}ms` : undefined}
+					/>
 
 					{/* Request details */}
 					{result.request && (
-						<div className="space-y-1.5">
+						<div className="space-y-2">
 							<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Request
 							</h3>
@@ -1000,7 +957,7 @@ function BackySection() {
 
 					{/* Response details */}
 					{result.response && (
-						<div className="space-y-1.5">
+						<div className="space-y-2">
 							<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Response
 							</h3>
@@ -1008,7 +965,7 @@ function BackySection() {
 								<DetailRow label="Status" value={result.response.status} />
 								<div className="text-xs">
 									<span className="text-basalt-muted-foreground">Body</span>
-									<pre className="mt-1 max-h-40 overflow-x-auto overflow-y-auto rounded p-2 font-mono text-xs text-basalt-foreground">
+									<pre className="mt-1 max-h-40 overflow-x-auto overflow-y-auto rounded-basalt-xs p-2 font-mono text-xs text-basalt-foreground">
 										{typeof result.response.body === "string"
 											? result.response.body
 											: JSON.stringify(result.response.body, null, 2)}
@@ -1024,29 +981,30 @@ function BackySection() {
 			{configured && (
 				<div className="border-t border-basalt-border pt-4">
 					<div className="flex items-center justify-between mb-3">
-						<div className="flex items-center gap-1.5">
+						<div className="flex items-center gap-2">
 							<History className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
 							<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Remote History
 							</h3>
 							{history && (
-								<Badge variant="soft" className="text-[10px] px-1.5 py-0 ml-1">
+								<Badge variant="soft">
 									{history.total_backups} {history.total_backups === 1 ? "backup" : "backups"}
 								</Badge>
 							)}
 						</div>
-						<button
-							type="button"
+						<Button
+							variant="ghost"
+							size="icon-sm"
 							onClick={loadHistory}
 							disabled={historyLoading}
-							className="text-basalt-muted-foreground hover:text-basalt-foreground disabled:opacity-40 disabled:cursor-not-allowed"
+							aria-label="Refresh remote history"
 							title="Refresh"
 						>
 							<RefreshCw
 								className={cn("h-3.5 w-3.5", historyLoading && "animate-spin")}
 								strokeWidth={1.5}
 							/>
-						</button>
+						</Button>
 					</div>
 
 					{historyLoading && !history && (
@@ -1056,21 +1014,16 @@ function BackySection() {
 					)}
 
 					{historyError && (
-						<div className="rounded-lg bg-basalt-destructive/10 px-3 py-2 text-xs text-basalt-destructive mb-2">
-							{historyError}
-						</div>
+						<Banner tone="danger" size="sm" description={historyError} className="mb-2" />
 					)}
 
 					{history && history.recent_backups.length > 0 && (
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
 							{history.recent_backups.map((entry) => (
-								<LayerCard.Well key={entry.id} className="px-3 py-2">
-									<div className="flex items-center gap-1.5 mb-1">
-										<EnvironmentBadge
-											environment={entry.environment}
-											className="px-1 py-0 text-[10px]"
-										/>
-										<span className="text-[10px] text-basalt-muted-foreground ml-auto">
+								<LayerCard.Well key={entry.id}>
+									<div className="flex items-center gap-2 mb-1">
+										<EnvironmentBadge environment={entry.environment} />
+										<span className="text-basalt-xs text-basalt-muted-foreground ml-auto">
 											{formatTimeAgo(entry.created_at)}
 										</span>
 									</div>
@@ -1080,7 +1033,7 @@ function BackySection() {
 									>
 										{entry.tag}
 									</p>
-									<p className="text-[10px] text-basalt-muted-foreground mt-0.5">
+									<p className="text-basalt-xs text-basalt-muted-foreground mt-1">
 										{formatFileSize(entry.file_size)}
 									</p>
 								</LayerCard.Well>
@@ -1113,7 +1066,6 @@ function PullWebhookSection() {
 	const [pullKey, setPullKey] = useState<string | null>(null);
 	const [generating, setGenerating] = useState(false);
 	const [revoking, setRevoking] = useState(false);
-	const [copied, setCopied] = useState<"url" | "key" | null>(null);
 	const [hasPushConfig, setHasPushConfig] = useState(false);
 
 	const webhookUrl =
@@ -1177,36 +1129,26 @@ function PullWebhookSection() {
 		}
 	};
 
-	const copyToClipboard = async (text: string, which: "url" | "key") => {
-		try {
-			await navigator.clipboard.writeText(text);
-			setCopied(which);
-			setTimeout(() => setCopied(null), 2000);
-		} catch {
-			toast.danger("Failed to copy");
-		}
-	};
-
 	if (loading) {
 		return (
-			<LayerCard className="p-5">
+			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton className="h-9 w-9 rounded-lg" />
-					<div className="space-y-1.5">
-						<Skeleton className="h-4 w-28" />
-						<Skeleton className="h-3 w-64" />
+					<Skeleton variant="block" width={36} height={36} />
+					<div className="space-y-2">
+						<Skeleton width={112} height={16} />
+						<Skeleton width={256} height={12} />
 					</div>
 				</div>
 				<div className="space-y-3">
 					{Array.from({ length: 2 }, (_, i) => `pw-field-${i}`).map((key) => (
-						<div key={key} className="space-y-1.5">
-							<Skeleton className="h-3 w-24" />
-							<Skeleton className="h-9 w-full rounded-md" />
+						<div key={key} className="space-y-2">
+							<Skeleton width={96} height={12} />
+							<Skeleton variant="block" height={36} />
 						</div>
 					))}
 					<div className="flex gap-2 pt-2">
-						<Skeleton className="h-8 w-24 rounded-md" />
-						<Skeleton className="h-8 w-24 rounded-md" />
+						<Skeleton variant="block" width={96} height={32} />
+						<Skeleton variant="block" width={96} height={32} />
 					</div>
 				</div>
 			</LayerCard>
@@ -1214,9 +1156,9 @@ function PullWebhookSection() {
 	}
 
 	return (
-		<LayerCard className="p-5">
+		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-lg bg-basalt-secondary">
+				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<Webhook className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
 				<div className="flex-1">
@@ -1228,9 +1170,12 @@ function PullWebhookSection() {
 			</div>
 
 			{!hasPushConfig && (
-				<div className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400 mb-3">
-					Pull requires Push configuration. Set up the Remote Backup section above first.
-				</div>
+				<Banner
+					tone="warning"
+					size="sm"
+					description="Pull requires Push configuration. Set up the Remote Backup section above first."
+					className="mb-3"
+				/>
 			)}
 
 			{!hasPullKey ? (
@@ -1239,13 +1184,7 @@ function PullWebhookSection() {
 						Generate a webhook key to allow Backy to call this endpoint and trigger automatic
 						backups.
 					</p>
-					<Button
-						variant="outline"
-						size="sm"
-						className="gap-2"
-						onClick={handleGenerate}
-						disabled={generating}
-					>
+					<Button variant="outline" size="sm" onClick={handleGenerate} disabled={generating}>
 						{generating ? (
 							<Loader2 className="h-3.5 w-3.5 animate-spin" />
 						) : (
@@ -1257,47 +1196,23 @@ function PullWebhookSection() {
 			) : (
 				<div className="space-y-3">
 					{/* Webhook URL */}
-					<div>
+					<div className="space-y-2">
 						<Label className="text-xs text-basalt-muted-foreground">Webhook URL</Label>
-						<div className="flex items-center gap-2 mt-1">
-							<code className="flex-1 rounded-md bg-basalt-secondary px-3 py-1.5 text-xs font-mono text-basalt-foreground truncate">
-								{webhookUrl}
-							</code>
-							<button
-								type="button"
-								onClick={() => copyToClipboard(webhookUrl, "url")}
-								className="text-basalt-muted-foreground hover:text-basalt-foreground shrink-0"
-								title="Copy URL"
-							>
-								{copied === "url" ? (
-									<Check className="h-3.5 w-3.5 text-green-500" strokeWidth={1.5} />
-								) : (
-									<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-								)}
-							</button>
-						</div>
+						<ClipboardText
+							text={webhookUrl}
+							copyLabel="Copy webhook URL"
+							className="w-full justify-between"
+						/>
 					</div>
 
 					{/* Webhook Key */}
-					<div>
+					<div className="space-y-2">
 						<Label className="text-xs text-basalt-muted-foreground">Webhook Key</Label>
-						<div className="flex items-center gap-2 mt-1">
-							<code className="flex-1 rounded-md bg-basalt-secondary px-3 py-1.5 text-xs font-mono text-basalt-foreground truncate">
-								{pullKey}
-							</code>
-							<button
-								type="button"
-								onClick={() => pullKey && copyToClipboard(pullKey, "key")}
-								className="text-basalt-muted-foreground hover:text-basalt-foreground shrink-0"
-								title="Copy key"
-							>
-								{copied === "key" ? (
-									<Check className="h-3.5 w-3.5 text-green-500" strokeWidth={1.5} />
-								) : (
-									<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
-								)}
-							</button>
-						</div>
+						<ClipboardText
+							text={pullKey ?? ""}
+							copyLabel="Copy webhook key"
+							className="w-full justify-between"
+						/>
 					</div>
 
 					{/* Usage hint */}
@@ -1305,9 +1220,10 @@ function PullWebhookSection() {
 						<p className="font-medium text-basalt-foreground">Usage</p>
 						<p>
 							Configure Backy to call this URL with the key in the{" "}
-							<code className="bg-basalt-background px-1 rounded">X-Webhook-Key</code> header:
+							<code className="bg-basalt-background px-1 rounded-basalt-xs">X-Webhook-Key</code>{" "}
+							header:
 						</p>
-						<pre className="overflow-x-auto rounded p-2 font-mono text-[11px]">
+						<pre className="overflow-x-auto rounded-basalt-xs p-2 font-mono text-basalt-xs">
 							{`curl -X POST ${webhookUrl} \\
   -H "X-Webhook-Key: <your-key>"`}
 						</pre>
@@ -1315,13 +1231,7 @@ function PullWebhookSection() {
 
 					{/* Actions */}
 					<div className="flex items-center gap-2">
-						<Button
-							variant="outline"
-							size="sm"
-							className="gap-2"
-							onClick={handleGenerate}
-							disabled={generating}
-						>
+						<Button variant="outline" size="sm" onClick={handleGenerate} disabled={generating}>
 							{generating ? (
 								<Loader2 className="h-3.5 w-3.5 animate-spin" />
 							) : (
@@ -1332,7 +1242,7 @@ function PullWebhookSection() {
 						<Button
 							variant="outline"
 							size="sm"
-							className="gap-2 text-basalt-destructive hover:text-basalt-destructive"
+							className="text-basalt-danger hover:text-basalt-danger"
 							onClick={handleRevoke}
 							disabled={revoking}
 						>
