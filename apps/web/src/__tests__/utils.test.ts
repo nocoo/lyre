@@ -6,7 +6,7 @@ describe("utils", () => {
 	test("cn merges tailwind classes and dedupes conflicts", () => {
 		expect(cn("p-2", "p-4")).toBe("p-4");
 		const falsy: false | string = false;
-		expect(cn("text-red-500", falsy && "text-blue-500")).toBe("text-red-500");
+		expect(cn("text-basalt-danger", falsy && "text-basalt-info")).toBe("text-basalt-danger");
 	});
 
 	test("hashString is deterministic and non-negative", () => {

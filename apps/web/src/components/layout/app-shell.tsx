@@ -117,6 +117,7 @@ function AppShellInner({ children }: AppShellProps) {
 					breadcrumbs={trail.breadcrumbs}
 					breadcrumbsLabel="Breadcrumb"
 					title={trail.title}
+					titleAs="span"
 					actions={
 						<>
 							<ProjectLinks github="nocoo/lyre" hexly="lyre" name="Lyre" />

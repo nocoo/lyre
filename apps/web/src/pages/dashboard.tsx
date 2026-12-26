@@ -1,6 +1,8 @@
 import { chart, CHART_COLORS, chartAxis } from "@lyre/api/lib/palette";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { SectionRule } from "@nocoo/basalt/components/section-rule";
+import { StatCard } from "@nocoo/basalt/components/stat-card";
 import { Clock, Database, Files, FileWarning, HardDrive, Mic } from "@nocoo/basalt/icons";
 import { useEffect, useState } from "react";
 import {
@@ -20,14 +22,6 @@ import {
 
 import { ChartCardSkeleton } from "@/components/chart-card-skeleton";
 import { StatCardSkeleton } from "@/components/stat-card-skeleton";
-
-/** Safe chart color accessor (falls back to first color on out-of-bounds). */
-function chartColor(index: number): string {
-	return CHART_COLORS[index] ?? CHART_COLORS[0] ?? "#000000";
-}
-
-import { LayerCard } from "@nocoo/basalt/components/layer-card";
-
 import {
 	buildOssStatCards,
 	buildRecordingStatCards,
@@ -38,6 +32,11 @@ import {
 	statusLabel,
 } from "@/lib/dashboard-vm";
 import { formatFileSize } from "@/lib/recordings-list-vm";
+
+/** Safe chart color accessor (falls back to first color on out-of-bounds). */
+function chartColor(index: number): string {
+	return CHART_COLORS[index] ?? CHART_COLORS[0] ?? "#000000";
+}
 
 // ── Custom tooltip ──
 
@@ -69,20 +68,6 @@ function ChartTooltip({
 	);
 }
 
-// ── Section header ──
-
-function StatCard({ label, value, subtitle }: { label: string; value: string; subtitle?: string }) {
-	return (
-		<LayerCard>
-			<p className="text-xs text-basalt-muted-foreground md:text-sm">{label}</p>
-			<p className="font-display text-xl font-semibold tracking-tight text-basalt-foreground md:text-2xl">
-				{value}
-			</p>
-			{subtitle ? <p className="mt-0.5 text-xs text-basalt-muted-foreground">{subtitle}</p> : null}
-		</LayerCard>
-	);
-}
-
 // ── Recording charts ──
 
 function RecordingsByMonthChart({ data }: { data: { month: string; count: number }[] }) {
@@ -97,11 +82,7 @@ function RecordingsByMonthChart({ data }: { data: { month: string; count: number
 				</div>
 			</LayerCard.Header>
 			<LayerCard.Body className="flex flex-col">
-				<div
-					className="flex-1 min-h-[200px]"
-					role="img"
-					aria-label="Monthly recording count bar chart"
-				>
+				<div className="flex-1 min-h-50" role="img" aria-label="Monthly recording count bar chart">
 					<ResponsiveContainer width="100%" height="100%">
 						<BarChart data={data} barCategoryGap="25%">
 							<CartesianGrid
@@ -147,7 +128,7 @@ function DurationByMonthChart({ data }: { data: { month: string; duration: numbe
 			</LayerCard.Header>
 			<LayerCard.Body className="flex flex-col">
 				<div
-					className="flex-1 min-h-[200px]"
+					className="flex-1 min-h-50"
 					role="img"
 					aria-label="Monthly recording duration area chart"
 				>
@@ -226,7 +207,7 @@ function StatusDonutChart({ data }: { data: { status: string; count: number }[] 
 						role="img"
 						aria-label="Recording status distribution donut chart"
 					>
-						<div className="aspect-square h-full max-h-[180px] min-h-[100px]">
+						<div className="aspect-square h-full max-h-44 min-h-24">
 							<ResponsiveContainer width="100%" height="100%">
 								<PieChart>
 									<Pie
@@ -248,11 +229,11 @@ function StatusDonutChart({ data }: { data: { status: string; count: number }[] 
 					</div>
 					<div className="mt-3 grid w-full grid-cols-2 gap-x-4 gap-y-3">
 						{chartData.map((item) => (
-							<div key={item.name} className="flex flex-col items-center gap-0.5">
+							<div key={item.name} className="flex flex-col items-center gap-1">
 								<span className="text-sm font-medium text-basalt-foreground font-display">
 									{total > 0 ? `${Math.round((item.value / total) * 100)}%` : "0%"}
 								</span>
-								<div className="flex items-center gap-1.5">
+								<div className="flex items-center gap-2">
 									<div
 										className="h-2 w-2 rounded-full"
 										style={{
@@ -294,7 +275,7 @@ function FormatBarChart({
 			</LayerCard.Header>
 			<LayerCard.Body className="flex flex-col">
 				<div
-					className="flex-1 min-h-[200px]"
+					className="flex-1 min-h-50"
 					role="img"
 					aria-label="Recording format distribution bar chart"
 				>
@@ -347,11 +328,11 @@ function OssStorageByMonthChart({
 						</span>
 					</div>
 					<div className="flex items-center gap-4">
-						<div className="flex items-center gap-1.5">
+						<div className="flex items-center gap-2">
 							<div className="h-2 w-2 rounded-full" style={{ background: chart.sky }} />
 							<span className="text-xs text-basalt-muted-foreground">Uploads</span>
 						</div>
-						<div className="flex items-center gap-1.5">
+						<div className="flex items-center gap-2">
 							<div className="h-2 w-2 rounded-full" style={{ background: chart.amber }} />
 							<span className="text-xs text-basalt-muted-foreground">Results</span>
 						</div>
@@ -360,7 +341,7 @@ function OssStorageByMonthChart({
 			</LayerCard.Header>
 			<LayerCard.Body className="flex flex-col">
 				<div
-					className="flex-1 min-h-[200px]"
+					className="flex-1 min-h-50"
 					role="img"
 					aria-label="Monthly OSS storage grouped bar chart comparing uploads and results"
 				>
@@ -434,9 +415,7 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 						</span>
 					</div>
 				</LayerCard.Header>
-				<LayerCard.Body className="flex items-center justify-center min-h-[200px]">
-					<p className="text-sm text-basalt-muted-foreground">No storage data</p>
-				</LayerCard.Body>
+				<LayerCard.Empty title="No storage data" className="min-h-50" />
 			</LayerCard>
 		);
 	}
@@ -458,7 +437,7 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 						role="img"
 						aria-label="OSS storage breakdown donut chart"
 					>
-						<div className="aspect-square h-full max-h-[180px] min-h-[100px]">
+						<div className="aspect-square h-full max-h-44 min-h-24">
 							<ResponsiveContainer width="100%" height="100%">
 								<PieChart>
 									<Pie
@@ -480,11 +459,11 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 					</div>
 					<div className="mt-3 grid w-full grid-cols-2 gap-x-4 gap-y-3">
 						{segments.map((item) => (
-							<div key={item.name} className="flex flex-col items-center gap-0.5">
+							<div key={item.name} className="flex flex-col items-center gap-1">
 								<span className="text-sm font-medium text-basalt-foreground font-display">
 									{formatFileSize(item.value)}
 								</span>
-								<div className="flex items-center gap-1.5">
+								<div className="flex items-center gap-2">
 									<div
 										className="h-2 w-2 rounded-full"
 										style={{
@@ -541,15 +520,15 @@ export default function DashboardPage() {
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 						<div className="lg:col-span-2">
-							<ChartCardSkeleton titleWidth="w-40" chartHeight="h-[220px]" />
+							<ChartCardSkeleton titleWidth={160} chartHeight={220} />
 						</div>
-						<ChartCardSkeleton titleWidth="w-32" chartHeight="h-[220px]" />
+						<ChartCardSkeleton titleWidth={128} chartHeight={220} />
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 						<div className="lg:col-span-2">
-							<ChartCardSkeleton titleWidth="w-36" chartHeight="h-[220px]" />
+							<ChartCardSkeleton titleWidth={144} chartHeight={220} />
 						</div>
-						<ChartCardSkeleton titleWidth="w-40" chartHeight="h-[220px]" />
+						<ChartCardSkeleton titleWidth={160} chartHeight={220} />
 					</div>
 				</SectionRule>
 				<SectionRule title="OSS Storage">
@@ -560,9 +539,9 @@ export default function DashboardPage() {
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 						<div className="lg:col-span-2">
-							<ChartCardSkeleton titleWidth="w-36" chartHeight="h-[220px]" />
+							<ChartCardSkeleton titleWidth={144} chartHeight={220} />
 						</div>
-						<ChartCardSkeleton titleWidth="w-36" chartHeight="h-[220px]" />
+						<ChartCardSkeleton titleWidth={144} chartHeight={220} />
 					</div>
 				</SectionRule>
 			</div>
@@ -572,7 +551,7 @@ export default function DashboardPage() {
 	if (error || !data) {
 		return (
 			<div className="flex min-h-full flex-col items-center justify-center gap-2">
-				<p className="text-sm text-basalt-destructive">Failed to load dashboard data</p>
+				<p className="text-sm text-basalt-danger">Failed to load dashboard data</p>
 				<p className="text-xs text-basalt-muted-foreground">{error}</p>
 			</div>
 		);

@@ -16,22 +16,16 @@ export function hashString(str: string): number {
 }
 
 const AVATAR_COLORS = [
-	"bg-rose-500",
-	"bg-pink-500",
-	"bg-fuchsia-500",
-	"bg-purple-500",
-	"bg-violet-500",
-	"bg-indigo-500",
-	"bg-blue-500",
-	"bg-sky-500",
-	"bg-cyan-500",
-	"bg-teal-500",
-	"bg-emerald-500",
-	"bg-green-500",
-	"bg-lime-600",
-	"bg-amber-500",
-	"bg-orange-500",
-	"bg-red-500",
+	"bg-basalt-tag-blue text-basalt-tag-blue-foreground",
+	"bg-basalt-tag-violet text-basalt-tag-violet-foreground",
+	"bg-basalt-tag-teal text-basalt-tag-teal-foreground",
+	"bg-basalt-tag-amber text-basalt-tag-amber-foreground",
+	"bg-basalt-tag-rose text-basalt-tag-rose-foreground",
+	"bg-basalt-tag-success text-basalt-tag-success-foreground",
+	"bg-basalt-tag-info text-basalt-tag-info-foreground",
+	"bg-basalt-tag-warning text-basalt-tag-warning-foreground",
+	"bg-basalt-tag-danger text-basalt-tag-danger-foreground",
+	"bg-basalt-tag-slate text-basalt-tag-slate-foreground",
 ] as const;
 
 export function getAvatarColor(name: string): string {

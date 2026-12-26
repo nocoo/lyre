@@ -14,30 +14,68 @@ export { hashString } from "@/lib/utils";
 // ── Soft color palette for tags ──
 
 export interface TagColor {
-	/** Background class (soft tint) */
+	/** Background class (Basalt semantic tag surface) */
 	bg: string;
-	/** Text class */
+	/** Text class (Basalt semantic tag foreground) */
 	text: string;
+	/** Dot indicator fill class */
+	dot: string;
 }
 
 /**
- * 12-color palette for tags.
- * Uses the "soft" pattern: translucent background + saturated text.
- * Dark mode adjusts automatically via Tailwind `dark:` variants.
+ * Palette for tags backed by Basalt's semantic `--basalt-tag-*` tokens.
  */
 const TAG_PALETTE: TagColor[] = [
-	{ bg: "bg-blue-500/15", text: "text-blue-600 dark:text-blue-400" },
-	{ bg: "bg-emerald-500/15", text: "text-emerald-600 dark:text-emerald-400" },
-	{ bg: "bg-violet-500/15", text: "text-violet-600 dark:text-violet-400" },
-	{ bg: "bg-orange-500/15", text: "text-orange-600 dark:text-orange-400" },
-	{ bg: "bg-pink-500/15", text: "text-pink-600 dark:text-pink-400" },
-	{ bg: "bg-teal-500/15", text: "text-teal-600 dark:text-teal-400" },
-	{ bg: "bg-indigo-500/15", text: "text-indigo-600 dark:text-indigo-400" },
-	{ bg: "bg-amber-500/15", text: "text-amber-600 dark:text-amber-400" },
-	{ bg: "bg-cyan-500/15", text: "text-cyan-600 dark:text-cyan-400" },
-	{ bg: "bg-rose-500/15", text: "text-rose-600 dark:text-rose-400" },
-	{ bg: "bg-lime-500/15", text: "text-lime-600 dark:text-lime-400" },
-	{ bg: "bg-fuchsia-500/15", text: "text-fuchsia-600 dark:text-fuchsia-400" },
+	{
+		bg: "bg-basalt-tag-blue",
+		text: "text-basalt-tag-blue-foreground",
+		dot: "bg-basalt-tag-blue-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-violet",
+		text: "text-basalt-tag-violet-foreground",
+		dot: "bg-basalt-tag-violet-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-teal",
+		text: "text-basalt-tag-teal-foreground",
+		dot: "bg-basalt-tag-teal-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-amber",
+		text: "text-basalt-tag-amber-foreground",
+		dot: "bg-basalt-tag-amber-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-rose",
+		text: "text-basalt-tag-rose-foreground",
+		dot: "bg-basalt-tag-rose-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-slate",
+		text: "text-basalt-tag-slate-foreground",
+		dot: "bg-basalt-tag-slate-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-success",
+		text: "text-basalt-tag-success-foreground",
+		dot: "bg-basalt-tag-success-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-info",
+		text: "text-basalt-tag-info-foreground",
+		dot: "bg-basalt-tag-info-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-warning",
+		text: "text-basalt-tag-warning-foreground",
+		dot: "bg-basalt-tag-warning-foreground",
+	},
+	{
+		bg: "bg-basalt-tag-danger",
+		text: "text-basalt-tag-danger-foreground",
+		dot: "bg-basalt-tag-danger-foreground",
+	},
 ];
 
 /** Get a stable color from the palette for a given tag name. */

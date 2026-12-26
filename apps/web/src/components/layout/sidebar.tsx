@@ -98,7 +98,7 @@ function AppSidebarFooter() {
 	const avatar = (
 		<Avatar>
 			{userImage && <AvatarImage src={userImage} alt={userName} />}
-			<AvatarFallback className={cn("text-basalt-sm text-white", getAvatarColor(userName))}>
+			<AvatarFallback className={cn("text-basalt-sm font-medium", getAvatarColor(userName))}>
 				{userInitial}
 			</AvatarFallback>
 		</Avatar>

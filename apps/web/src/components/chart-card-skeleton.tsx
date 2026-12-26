@@ -1,26 +1,24 @@
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
-
-import { Skeleton } from "@/components/skeleton";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 
 interface ChartCardSkeletonProps {
-	/** Tailwind width class for the title bar (default "w-32"). */
-	titleWidth?: string;
-	/** Tailwind height class(es) for the chart body (e.g. "h-[280px]"). */
-	chartHeight: string;
+	/** Pixel width for the title placeholder (default 128). */
+	titleWidth?: number;
+	/** Pixel height for the chart body placeholder. */
+	chartHeight: number;
 }
 
 /**
  * Loading skeleton for a chart card (icon + title header + chart body).
- * Matches the `rounded-basalt-card bg-basalt-secondary` shell used by dashboard charts.
  */
-export function ChartCardSkeleton({ titleWidth = "w-32", chartHeight }: ChartCardSkeletonProps) {
+export function ChartCardSkeleton({ titleWidth = 128, chartHeight }: ChartCardSkeletonProps) {
 	return (
-		<LayerCard className="p-4 md:p-5 h-full">
+		<LayerCard className="h-full">
 			<div className="mb-4 flex items-center gap-2">
-				<Skeleton className="h-4 w-4 rounded-sm" />
-				<Skeleton className={`h-3 ${titleWidth}`} />
+				<Skeleton width={16} height={16} />
+				<Skeleton width={titleWidth} height={12} />
 			</div>
-			<Skeleton className={`${chartHeight} w-full`} />
+			<Skeleton variant="block" height={chartHeight} />
 		</LayerCard>
 	);
 }
