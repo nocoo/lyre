@@ -128,12 +128,12 @@ export function GlobalSearch({
 															? "warning"
 															: "neutral"
 											}
-											className="text-[10px] shrink-0"
+											className="shrink-0"
 										>
 											{result.status}
 										</Badge>
 									</div>
-									<div className="flex items-center gap-2 text-xs text-basalt-muted-foreground mt-0.5">
+									<div className="flex items-center gap-2 text-xs text-basalt-muted-foreground mt-1">
 										{result.folder && (
 											<span className="flex items-center gap-1">
 												<FolderOpen className="h-3 w-3" strokeWidth={1.5} />
@@ -149,7 +149,7 @@ export function GlobalSearch({
 										<span>{formatRelativeTime(result.createdAt)}</span>
 									</div>
 									{result.aiSummary && (
-										<p className="text-xs text-basalt-muted-foreground mt-0.5 line-clamp-1">
+										<p className="text-xs text-basalt-muted-foreground mt-1 line-clamp-1">
 											{result.aiSummary}
 										</p>
 									)}

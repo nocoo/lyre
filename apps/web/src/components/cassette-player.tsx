@@ -1,4 +1,5 @@
 import { Button } from "@nocoo/basalt";
+import { Slider } from "@nocoo/basalt/components/slider";
 import { Pause, Play, SkipBack, SkipForward, Volume2, VolumeX } from "@nocoo/basalt/icons";
 
 import type { AudioPlayerVM } from "@/lib/audio-player-vm";
@@ -13,11 +14,9 @@ interface CassettePlayerProps {
 	onSkipBack: () => void;
 	onSkipForward: () => void;
 	onSpeedCycle: () => void;
-	onProgressClick: (e: React.MouseEvent<HTMLDivElement>) => void;
-	onProgressKeyDown: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+	onProgressSeek: (pct: number) => void;
 	onVolumeChange: (volume: number) => void;
 	onToggleMute: () => void;
-	progressBarRef: React.RefObject<HTMLDivElement | null>;
 	unavailable?: boolean;
 }
 
@@ -33,11 +32,9 @@ export function CassettePlayer({
 	onSkipBack,
 	onSkipForward,
 	onSpeedCycle,
-	onProgressClick,
-	onProgressKeyDown,
+	onProgressSeek,
 	onVolumeChange,
 	onToggleMute,
-	progressBarRef,
 	unavailable = false,
 }: CassettePlayerProps) {
 	return (
@@ -47,7 +44,7 @@ export function CassettePlayer({
            stretching indefinitely on tall recording detail pages.
            Full-width, center-cropped: the image is stretched to fill
            and cropped as needed (never letterboxed). ── */}
-			<div className="relative w-full flex-1 min-h-0 max-h-[200px] rounded-lg overflow-hidden border border-basalt-border">
+			<div className="relative w-full flex-1 min-h-0 max-h-50 rounded-basalt-md overflow-hidden border border-basalt-border">
 				{/* Background image */}
 				<img
 					src={COVER_URL}
@@ -71,47 +68,33 @@ export function CassettePlayer({
 
 			{/* ── Transport controls ── */}
 			<div
-				className={`rounded-lg bg-basalt-secondary/80 border border-basalt-border p-3 space-y-2.5 ${
+				className={`rounded-basalt-md bg-basalt-secondary/80 border border-basalt-border p-3 space-y-3 ${
 					unavailable ? "opacity-60" : ""
 				}`}
 			>
-				{/* Progress bar */}
-				<div
-					ref={progressBarRef}
-					className={`group relative h-2 rounded-full bg-basalt-muted ${
-						unavailable ? "cursor-not-allowed" : "cursor-pointer"
-					}`}
-					onClick={unavailable ? undefined : onProgressClick}
-					onKeyDown={unavailable ? undefined : onProgressKeyDown}
-					role="slider"
+				{/* Progress slider */}
+				<Slider
+					min={0}
+					max={100}
+					step={0.5}
+					value={[vm.progress]}
+					disabled={unavailable}
+					onValueChange={([pct]) => {
+						if (pct !== undefined) onProgressSeek(pct);
+					}}
 					aria-label="Audio progress"
-					aria-valuenow={Math.round(vm.progress)}
-					aria-valuemin={0}
-					aria-valuemax={100}
-					aria-disabled={unavailable}
-					tabIndex={unavailable ? -1 : 0}
-				>
-					<div
-						className="absolute inset-y-0 left-0 rounded-full bg-basalt-foreground"
-						style={{ width: `${vm.progress}%` }}
-					/>
-					<div
-						className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-basalt-foreground bg-basalt-background opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-						style={{ left: `${vm.progress}%` }}
-					/>
-				</div>
+				/>
 
 				{/* Controls row */}
 				<div className="flex items-center gap-2">
-					<span className="min-w-[4ch] text-xs tabular-nums text-basalt-muted-foreground font-mono">
+					<span className="min-w-10 text-xs tabular-nums text-basalt-muted-foreground font-mono">
 						{vm.currentTimeDisplay}
 					</span>
 
-					<div className="flex flex-1 items-center justify-center gap-0.5">
+					<div className="flex flex-1 items-center justify-center gap-1">
 						<Button
 							variant="ghost"
-							size="icon"
-							className="h-8 w-8 rounded-lg"
+							size="icon-sm"
 							onClick={onSkipBack}
 							disabled={unavailable}
 							aria-label="Skip back 10 seconds"
@@ -119,30 +102,22 @@ export function CassettePlayer({
 							<SkipBack className="h-4 w-4" strokeWidth={1.5} />
 						</Button>
 
-						<button
-							type="button"
+						<Button
+							size="icon"
 							disabled={unavailable}
-							className={`
-                flex h-10 w-10 items-center justify-center rounded-full
-                border-2 border-basalt-foreground/20 bg-basalt-foreground text-basalt-background
-                transition-all duration-150
-                ${unavailable ? "cursor-not-allowed" : "hover:scale-105 hover:shadow-lg active:scale-90 active:shadow-sm"}
-                ${isPlaying ? "ring-2 ring-basalt-foreground/20 ring-offset-2 ring-offset-basalt-secondary" : ""}
-              `}
 							onClick={onTogglePlay}
 							aria-label={unavailable ? "Audio unavailable" : isPlaying ? "Pause" : "Play"}
 						>
 							{isPlaying ? (
-								<Pause className="h-4.5 w-4.5" strokeWidth={2.5} />
+								<Pause className="h-4 w-4" strokeWidth={2} />
 							) : (
-								<Play className="h-4.5 w-4.5 ml-0.5" strokeWidth={2.5} />
+								<Play className="h-4 w-4" strokeWidth={2} />
 							)}
-						</button>
+						</Button>
 
 						<Button
 							variant="ghost"
-							size="icon"
-							className="h-8 w-8 rounded-lg"
+							size="icon-sm"
 							onClick={onSkipForward}
 							disabled={unavailable}
 							aria-label="Skip forward 10 seconds"
@@ -151,11 +126,11 @@ export function CassettePlayer({
 						</Button>
 					</div>
 
-					<div className="flex items-center gap-1.5">
+					<div className="flex items-center gap-2">
 						<Button
 							variant="secondary"
 							size="sm"
-							className="h-6 min-w-[3rem] px-2 text-xs tabular-nums font-mono border border-basalt-border"
+							className="min-w-12 tabular-nums font-mono"
 							onClick={onSpeedCycle}
 							disabled={unavailable}
 							aria-label={`Playback speed ${vm.speedDisplay}`}
@@ -163,10 +138,10 @@ export function CassettePlayer({
 							{vm.speedDisplay}
 						</Button>
 
-						<button
-							type="button"
+						<Button
+							variant="ghost"
+							size="icon-sm"
 							disabled={unavailable}
-							className="flex h-6 w-6 items-center justify-center rounded text-basalt-muted-foreground hover:text-basalt-foreground transition-colors disabled:cursor-not-allowed"
 							onClick={onToggleMute}
 							aria-label={isMuted ? "Unmute" : "Mute"}
 						>
@@ -175,23 +150,22 @@ export function CassettePlayer({
 							) : (
 								<Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} />
 							)}
-						</button>
+						</Button>
 
-						<input
-							type="range"
+						<Slider
 							min={0}
 							max={1}
 							step={0.05}
-							value={isMuted ? 0 : volume}
+							value={[isMuted ? 0 : volume]}
 							disabled={unavailable}
-							onChange={(e) => onVolumeChange(Number(e.target.value))}
-							className="h-1 w-14 cursor-pointer appearance-none rounded-full bg-basalt-muted accent-basalt-foreground
-                [&::-webkit-slider-thumb]:h-2.5 [&::-webkit-slider-thumb]:w-2.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-basalt-foreground
-                [&::-moz-range-thumb]:h-2.5 [&::-moz-range-thumb]:w-2.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-basalt-foreground [&::-moz-range-thumb]:border-0"
+							onValueChange={([v]) => {
+								if (v !== undefined) onVolumeChange(v);
+							}}
+							className="w-16"
 							aria-label="Volume"
 						/>
 
-						<span className="min-w-[4ch] text-right text-xs tabular-nums text-basalt-muted-foreground font-mono">
+						<span className="min-w-10 text-right text-xs tabular-nums text-basalt-muted-foreground font-mono">
 							{vm.durationDisplay}
 						</span>
 					</div>

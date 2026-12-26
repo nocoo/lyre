@@ -1,4 +1,6 @@
+import { Button } from "@nocoo/basalt";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
 import { Check, ChevronDown, Copy, FileText, Loader2 } from "@nocoo/basalt/icons";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 
@@ -49,9 +51,9 @@ export function TranscriptViewer({
 	const activeIndex = findActiveSentenceIndex(transcription.sentences, currentTime);
 
 	return (
-		<LayerCard className="p-4 h-full">
+		<LayerCard className="h-full">
 			<div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-				<p className="flex items-center gap-1.5 text-xs font-medium text-basalt-muted-foreground">
+				<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 					<FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
 					Transcript
 					{transcription.local && <span>· Local Whisper</span>}
@@ -63,30 +65,16 @@ export function TranscriptViewer({
 						language={transcription.language}
 						copyText={transcription.fullText}
 					/>
-					<div className="flex items-center rounded-md border border-basalt-border p-0.5">
-						<button
-							type="button"
-							className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
-								viewMode === "sentences"
-									? "bg-basalt-foreground text-basalt-background"
-									: "text-basalt-muted-foreground hover:text-basalt-foreground"
-							}`}
-							onClick={() => setViewMode("sentences")}
-						>
-							Sentences
-						</button>
-						<button
-							type="button"
-							className={`px-2.5 py-1 text-xs font-medium rounded transition-colors ${
-								viewMode === "fulltext"
-									? "bg-basalt-foreground text-basalt-background"
-									: "text-basalt-muted-foreground hover:text-basalt-foreground"
-							}`}
-							onClick={() => setViewMode("fulltext")}
-						>
-							Full Text
-						</button>
-					</div>
+					<SegmentControl
+						aria-label="Transcript view mode"
+						appearance="surface"
+						value={viewMode}
+						onValueChange={(value) => setViewMode(value as "sentences" | "fulltext")}
+						options={[
+							{ value: "sentences", label: "Sentences" },
+							{ value: "fulltext", label: "Full Text" },
+						]}
+					/>
 				</div>
 			</div>
 
@@ -139,23 +127,18 @@ function TranscriptMeta({
 			<span>{sentenceCount} sentences</span>
 			<span>{wordCount} words</span>
 			<span className="uppercase">{language}</span>
-			<button
-				type="button"
+			<Button
+				variant="ghost"
+				size="icon-sm"
 				onClick={handleCopy}
 				aria-label={copied ? "Copied" : "Copy transcript"}
-				className={cn(
-					"flex h-6 w-6 items-center justify-center rounded-md transition-colors",
-					copied
-						? "text-emerald-500"
-						: "text-basalt-muted-foreground hover:text-basalt-foreground hover:bg-basalt-accent",
-				)}
 			>
 				{copied ? (
-					<Check className="h-3.5 w-3.5" strokeWidth={2} />
+					<Check className="h-3.5 w-3.5 text-basalt-success" strokeWidth={2} />
 				) : (
 					<Copy className="h-3.5 w-3.5" strokeWidth={1.5} />
 				)}
-			</button>
+			</Button>
 		</div>
 	);
 }
@@ -244,23 +227,28 @@ const SentenceRow = forwardRef<
 	ref,
 ) {
 	return (
-		<div ref={ref} className={cn("rounded-lg transition-colors", isActive && "bg-basalt-accent")}>
+		<div
+			ref={ref}
+			className={cn("rounded-basalt-md transition-colors", isActive && "bg-basalt-accent")}
+		>
 			{/* Sentence header row */}
-			<div className="group flex items-baseline gap-3 px-3 py-2">
+			<div className="group flex items-baseline gap-2 px-2 py-1">
 				{/* Timestamp button */}
-				<button
-					type="button"
-					className="shrink-0 text-xs leading-relaxed tabular-nums text-basalt-muted-foreground transition-colors hover:text-basalt-foreground"
+				<Button
+					variant="ghost"
+					size="sm"
+					className="shrink-0 font-normal tabular-nums text-basalt-muted-foreground"
 					onClick={() => onSeek?.(sentence.beginTimeMs / 1000)}
 					aria-label={`Seek to ${sentence.startTime}`}
 				>
 					{sentence.startTime}
-				</button>
+				</Button>
 
 				{/* Sentence text — clickable to expand */}
-				<button
-					type="button"
-					className="flex-1 text-left text-sm leading-relaxed text-basalt-foreground hover:text-basalt-foreground/80 transition-colors"
+				<Button
+					variant="ghost"
+					size="sm"
+					className="flex-1 justify-start text-left font-normal text-basalt-foreground"
 					onClick={() => (local ? onSeek?.(sentence.beginTimeMs / 1000) : onToggle(sentence.id))}
 					aria-expanded={local ? undefined : isExpanded}
 					aria-label={
@@ -272,13 +260,13 @@ const SentenceRow = forwardRef<
 					}
 				>
 					{sentence.text}
-				</button>
+				</Button>
 
 				{/* Expand indicator */}
 				{!local && (
 					<ChevronDown
 						className={cn(
-							"h-3.5 w-3.5 shrink-0 text-basalt-muted-foreground/50 transition-transform duration-200 translate-y-[3px]",
+							"h-3.5 w-3.5 shrink-0 self-center text-basalt-muted-foreground/50 transition-transform duration-200",
 							isExpanded && "rotate-180",
 						)}
 						strokeWidth={1.5}
@@ -289,7 +277,7 @@ const SentenceRow = forwardRef<
 			{/* Expanded word-level view */}
 			{isExpanded && (
 				<div className="px-3 pb-3">
-					<div className="ml-[calc(theme(spacing.3)+theme(fontSize.xs.1.lineHeight))] rounded-md bg-basalt-muted/50 px-3 py-2">
+					<div className="ml-8 rounded-basalt-sm bg-basalt-muted/50 px-3 py-2">
 						{wordsLoading ? (
 							<div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
 								<Loader2 className="h-3 w-3 animate-spin" />
@@ -326,7 +314,7 @@ function WordKaraoke({
 				<span
 					key={`${word.beginTimeMs}-${word.endTimeMs}-${word.text}`}
 					className={cn(
-						"cursor-pointer rounded-sm transition-colors duration-100",
+						"cursor-pointer rounded-basalt-xs transition-colors duration-100",
 						idx === activeWordIndex
 							? "bg-basalt-primary/20 text-basalt-primary font-medium"
 							: "text-basalt-foreground/80 hover:text-basalt-foreground hover:bg-basalt-muted",

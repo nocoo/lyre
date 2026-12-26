@@ -80,7 +80,7 @@ export function RegenerateFeedbackDialog({
 					<Button variant="outline" onClick={() => onOpenChange(false)}>
 						Cancel
 					</Button>
-					<Button onClick={handleSubmit} className="gap-1.5">
+					<Button onClick={handleSubmit}>
 						<Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
 						Regenerate
 					</Button>

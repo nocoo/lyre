@@ -1,5 +1,6 @@
 import { Badge } from "@nocoo/basalt";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { TagBadge } from "@nocoo/basalt/components/tag-badge";
 import { Calendar, Clock, HardDrive, Mic } from "@nocoo/basalt/icons";
 import { Link } from "react-router";
 
@@ -11,16 +12,16 @@ interface RecordingCardProps {
 
 export function RecordingCard({ recording }: RecordingCardProps) {
 	return (
-		<Link to={`/recordings/${recording.id}`} className="block">
-			<LayerCard className="group p-4 transition-colors hover:bg-basalt-accent/50">
+		<Link to={`/recordings/${recording.id}`} className="group block">
+			<LayerCard>
 				{/* Header: icon + title + status */}
 				<div className="flex items-start gap-3">
-					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-basalt-secondary">
+					<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 						<Mic className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
 					</div>
 					<div className="flex-1 min-w-0">
 						<div className="flex items-center gap-2">
-							<h3 className="text-sm font-medium text-basalt-foreground truncate">
+							<h3 className="text-sm font-medium text-basalt-foreground truncate transition-colors group-hover:text-basalt-link">
 								{recording.title}
 							</h3>
 							<Badge tone={recording.status.tone} className="shrink-0">
@@ -28,7 +29,7 @@ export function RecordingCard({ recording }: RecordingCardProps) {
 							</Badge>
 						</div>
 						{recording.description && (
-							<p className="mt-0.5 text-xs text-basalt-muted-foreground line-clamp-1">
+							<p className="mt-1 text-xs text-basalt-muted-foreground line-clamp-1">
 								{recording.description}
 							</p>
 						)}
@@ -58,13 +59,7 @@ export function RecordingCard({ recording }: RecordingCardProps) {
 				{recording.colorTags.length > 0 && (
 					<div className="mt-2 flex flex-wrap gap-1">
 						{recording.colorTags.map((tag) => (
-							<Badge
-								key={tag.id}
-								variant="soft"
-								className={`text-[10px] ${tag.bgClass} ${tag.textClass}`}
-							>
-								{tag.name}
-							</Badge>
+							<TagBadge key={tag.id} name={tag.name} colorKey={tag.name} size="sm" />
 						))}
 					</div>
 				)}

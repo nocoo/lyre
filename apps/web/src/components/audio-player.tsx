@@ -1,5 +1,6 @@
 import { Button } from "@nocoo/basalt";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { Slider } from "@nocoo/basalt/components/slider";
 import { Pause, Play, SkipBack, SkipForward } from "@nocoo/basalt/icons";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 
@@ -33,7 +34,6 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 	ref,
 ) {
 	const audioRef = useRef<HTMLAudioElement>(null);
-	const progressBarRef = useRef<HTMLDivElement>(null);
 	const rafRef = useRef<number | null>(null);
 
 	const [isPlaying, setIsPlaying] = useState(false);
@@ -156,12 +156,10 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 		}
 	}, [speed]);
 
-	// Seek via progress bar click
-	const handleProgressClick = useCallback(
-		(e: React.MouseEvent<HTMLDivElement>) => {
-			if (!src || !progressBarRef.current) return;
-			const rect = progressBarRef.current.getBoundingClientRect();
-			const pct = ((e.clientX - rect.left) / rect.width) * 100;
+	// Seek via progress slider (0..100 percentage)
+	const handleProgressSeek = useCallback(
+		(pct: number) => {
+			if (!src) return;
 			const newTime = progressToTime(pct, duration);
 			if (audioRef.current) {
 				audioRef.current.currentTime = newTime;
@@ -170,42 +168,6 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 			onTimeUpdate?.(newTime);
 		},
 		[src, duration, onTimeUpdate],
-	);
-
-	// Keyboard seek: Left/Right = ±5s, Home/End = start/end
-	const handleProgressKeyDown = useCallback(
-		(e: React.KeyboardEvent<HTMLDivElement>) => {
-			if (!src) return;
-			const step = 5;
-			const from = audioRef.current?.currentTime ?? currentTime;
-			let next = from;
-			let handled = true;
-			switch (e.key) {
-				case "ArrowLeft":
-					next = Math.max(0, from - step);
-					break;
-				case "ArrowRight":
-					next = Math.min(duration, from + step);
-					break;
-				case "Home":
-					next = 0;
-					break;
-				case "End":
-					next = duration;
-					break;
-				default:
-					handled = false;
-			}
-			if (handled) {
-				e.preventDefault();
-				if (audioRef.current) {
-					audioRef.current.currentTime = next;
-				}
-				setCurrentTime(next);
-				onTimeUpdate?.(next);
-			}
-		},
-		[src, currentTime, duration, onTimeUpdate],
 	);
 
 	// Volume controls
@@ -260,11 +222,9 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 					onSkipBack={skipBack}
 					onSkipForward={skipForward}
 					onSpeedCycle={handleSpeedCycle}
-					onProgressClick={handleProgressClick}
-					onProgressKeyDown={handleProgressKeyDown}
+					onProgressSeek={handleProgressSeek}
 					onVolumeChange={handleVolumeChange}
 					onToggleMute={handleToggleMute}
-					progressBarRef={progressBarRef}
 					unavailable={!src}
 				/>
 			) : (
@@ -273,39 +233,27 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 					{title && (
 						<p className="mb-3 text-sm font-medium text-basalt-foreground truncate">{title}</p>
 					)}
-					<div
-						ref={progressBarRef}
-						className={`group relative mb-3 h-1.5 rounded-full bg-basalt-secondary ${
-							src ? "cursor-pointer" : "cursor-not-allowed opacity-60"
-						}`}
-						onClick={handleProgressClick}
-						onKeyDown={handleProgressKeyDown}
-						role="slider"
-						aria-label="Audio progress"
-						aria-valuenow={Math.round(vm.progress)}
-						aria-valuemin={0}
-						aria-valuemax={100}
-						aria-disabled={!src}
-						tabIndex={src ? 0 : -1}
-					>
-						<div
-							className="absolute inset-y-0 left-0 rounded-full bg-basalt-foreground"
-							style={{ width: `${vm.progress}%` }}
-						/>
-						<div
-							className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-basalt-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100"
-							style={{ left: `${vm.progress}%` }}
+					<div className="mb-3">
+						<Slider
+							min={0}
+							max={100}
+							step={0.5}
+							value={[vm.progress]}
+							disabled={!src}
+							onValueChange={([pct]) => {
+								if (pct !== undefined) handleProgressSeek(pct);
+							}}
+							aria-label="Audio progress"
 						/>
 					</div>
 					<div className="flex items-center gap-2">
-						<span className="min-w-[4ch] text-xs tabular-nums text-basalt-muted-foreground">
+						<span className="min-w-10 text-xs tabular-nums text-basalt-muted-foreground">
 							{vm.currentTimeDisplay}
 						</span>
 						<div className="flex flex-1 items-center justify-center gap-1">
 							<Button
 								variant="ghost"
-								size="icon"
-								className="h-8 w-8"
+								size="icon-sm"
 								onClick={skipBack}
 								disabled={!src}
 								aria-label="Skip back 10 seconds"
@@ -315,7 +263,6 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 							<Button
 								variant="ghost"
 								size="icon"
-								className="h-9 w-9"
 								onClick={togglePlay}
 								disabled={!src}
 								aria-label={!src ? "Audio unavailable" : isPlaying ? "Pause" : "Play"}
@@ -323,13 +270,12 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 								{isPlaying ? (
 									<Pause className="h-5 w-5" strokeWidth={1.5} />
 								) : (
-									<Play className="h-5 w-5 ml-0.5" strokeWidth={1.5} />
+									<Play className="h-5 w-5" strokeWidth={1.5} />
 								)}
 							</Button>
 							<Button
 								variant="ghost"
-								size="icon"
-								className="h-8 w-8"
+								size="icon-sm"
 								onClick={skipForward}
 								disabled={!src}
 								aria-label="Skip forward 10 seconds"
@@ -341,14 +287,14 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 							<Button
 								variant="secondary"
 								size="sm"
-								className="h-6 min-w-[3rem] px-2 text-xs tabular-nums"
+								className="min-w-12 tabular-nums"
 								onClick={handleSpeedCycle}
 								disabled={!src}
 								aria-label={`Playback speed ${vm.speedDisplay}`}
 							>
 								{vm.speedDisplay}
 							</Button>
-							<span className="min-w-[4ch] text-right text-xs tabular-nums text-basalt-muted-foreground">
+							<span className="min-w-10 text-right text-xs tabular-nums text-basalt-muted-foreground">
 								{vm.durationDisplay}
 							</span>
 						</div>
@@ -361,5 +307,5 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 	if (isEmbedded) {
 		return <div className="min-h-0 flex-1">{content}</div>;
 	}
-	return <LayerCard className="p-4">{content}</LayerCard>;
+	return <LayerCard>{content}</LayerCard>;
 });

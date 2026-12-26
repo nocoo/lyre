@@ -1,5 +1,6 @@
 import { Badge, Checkbox } from "@nocoo/basalt";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { TagBadge } from "@nocoo/basalt/components/tag-badge";
 import {
 	AlertCircle,
 	Calendar,
@@ -10,6 +11,7 @@ import {
 	Mic,
 	Sparkles,
 } from "@nocoo/basalt/icons";
+import { useId } from "react";
 import { Link } from "react-router";
 
 import type { RecordingCardVM } from "@/lib/recordings-list-vm";
@@ -29,30 +31,33 @@ export function RecordingListItem({
 	selected = false,
 	onToggleSelect,
 }: RecordingListItemProps) {
+	const checkboxId = useId();
 	const isFailed = recording.statusRaw === "failed";
 
 	const body = (
 		<>
 			<div
 				className={cn(
-					"flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
-					isFailed ? "bg-basalt-destructive/10" : "bg-basalt-secondary",
+					"flex h-10 w-10 shrink-0 items-center justify-center rounded-basalt-md",
+					isFailed ? "bg-basalt-danger-tint" : "bg-basalt-secondary",
 				)}
 			>
 				{isFailed ? (
-					<AlertCircle className="h-5 w-5 text-basalt-destructive" strokeWidth={1.5} />
+					<AlertCircle className="h-5 w-5 text-basalt-danger" strokeWidth={1.5} />
 				) : (
 					<Mic className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
 				)}
 			</div>
 			<div className="flex-1 min-w-0">
-				<h3 className="text-sm font-medium text-basalt-foreground truncate">{recording.title}</h3>
-				<div className="mt-1 flex items-center gap-1.5">
-					<Badge tone={recording.status.tone} className="shrink-0 text-[10px]">
+				<h3 className="text-sm font-medium text-basalt-foreground truncate transition-colors group-hover:text-basalt-link">
+					{recording.title}
+				</h3>
+				<div className="mt-1 flex items-center gap-2">
+					<Badge tone={recording.status.tone} className="shrink-0">
 						{recording.status.label}
 					</Badge>
 					{recording.format !== "—" && (
-						<Badge variant="outline" className="shrink-0 text-[10px] gap-1">
+						<Badge variant="outline" className="shrink-0">
 							<FileAudio className="h-3 w-3" strokeWidth={1.5} />
 							{recording.format}
 						</Badge>
@@ -60,7 +65,7 @@ export function RecordingListItem({
 				</div>
 
 				{/* Row 2: folder + metadata badges */}
-				<div className="mt-1.5 flex items-center gap-3 text-xs text-basalt-muted-foreground flex-wrap">
+				<div className="mt-2 flex items-center gap-3 text-xs text-basalt-muted-foreground flex-wrap">
 					{recording.folder && (
 						<span className="flex items-center gap-1">
 							<FolderOpen className="h-3 w-3" strokeWidth={1.5} />
@@ -86,9 +91,9 @@ export function RecordingListItem({
 
 				{/* Row 3: AI summary (2 lines max) */}
 				{recording.aiSummary && (
-					<div className="mt-2 flex items-start gap-1.5">
+					<div className="mt-2 flex items-start gap-2">
 						<Sparkles
-							className="h-3 w-3 shrink-0 text-basalt-muted-foreground mt-0.5"
+							className="h-3 w-3 shrink-0 text-basalt-muted-foreground mt-1"
 							strokeWidth={1.5}
 						/>
 						<p className="text-xs text-basalt-muted-foreground line-clamp-2">
@@ -101,16 +106,7 @@ export function RecordingListItem({
 				{recording.colorTags.length > 0 && (
 					<div className="mt-2 flex flex-wrap gap-1">
 						{recording.colorTags.map((tag) => (
-							<span
-								key={tag.id}
-								className={cn(
-									"inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium",
-									tag.bgClass,
-									tag.textClass,
-								)}
-							>
-								{tag.name}
-							</span>
+							<TagBadge key={tag.id} name={tag.name} colorKey={tag.name} size="sm" />
 						))}
 					</div>
 				)}
@@ -118,47 +114,32 @@ export function RecordingListItem({
 		</>
 	);
 
-	// In selectable mode the row is a container that lays out the checkbox
-	// beside a full-width toggle button. The two interactive elements are
-	// siblings so we don't nest <button> inside <button>.
+	// In selectable mode the Checkbox is the sole interactive control and a
+	// wrapping <label> makes the full row clickable without nesting buttons.
 	if (selectable) {
 		return (
-			<LayerCard
-				className={cn(
-					"group flex items-start gap-3 p-4 transition-colors",
-					selected
-						? "ring-1 ring-basalt-primary !bg-basalt-primary/5"
-						: isFailed
-							? "ring-1 ring-basalt-destructive/30 hover:bg-basalt-accent/50"
-							: "hover:bg-basalt-accent/50",
-				)}
-			>
-				<div className="flex items-center pt-2.5">
+			<LayerCard outlined={selected || isFailed} className="group flex items-start gap-3">
+				<div className="flex items-center pt-3">
 					<Checkbox
+						id={checkboxId}
 						checked={selected}
 						onCheckedChange={() => onToggleSelect?.(recording.id)}
 						aria-label={`Select ${recording.title}`}
 					/>
 				</div>
-				<button
-					type="button"
-					onClick={() => onToggleSelect?.(recording.id)}
+				<label
+					htmlFor={checkboxId}
 					className="flex flex-1 min-w-0 items-start gap-3 text-left cursor-pointer"
 				>
 					{body}
-				</button>
+				</label>
 			</LayerCard>
 		);
 	}
 
 	return (
-		<Link to={`/recordings/${recording.id}`} className="block">
-			<LayerCard
-				className={cn(
-					"group flex items-start gap-3 p-4 transition-colors hover:bg-basalt-accent/50",
-					isFailed ? "ring-1 ring-basalt-destructive/30" : "",
-				)}
-			>
+		<Link to={`/recordings/${recording.id}`} className="group block">
+			<LayerCard outlined={isFailed} className="flex items-start gap-3">
 				{body}
 			</LayerCard>
 		</Link>
