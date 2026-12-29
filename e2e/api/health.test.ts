@@ -6,8 +6,13 @@ describe("GET /api/live", () => {
 	test("returns 200 with status ok", async () => {
 		const res = await get("/api/live");
 		expect(res.status).toBe(200);
-		const body = await json<{ status: string; version: string }>(res);
+		expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+		expect(res.headers.get("cache-control")).toBe("no-store");
+		expect(res.headers.get("x-robots-tag")).toBe("noindex");
+		expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+		const body = await json<{ status: string; version: string; checks?: { db?: string } }>(res);
 		expect(body.status).toBe("ok");
+		expect(body.checks?.db).toBe("ok");
 		expect(typeof body.version).toBe("string");
 	});
 });

@@ -1,31 +1,22 @@
 import { liveHandler } from "@lyre/api/handlers/live";
-import { sql } from "drizzle-orm";
 import { Hono } from "hono";
 
 import type { Bindings, Variables } from "../bindings";
-import { toResponse } from "../lib/to-response";
 
 export const live = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 live.get("/", async (c) => {
-	const runtime = c.get("runtime");
-	// Inject a D1-flavoured probe so the handler stays driver-agnostic.
-	const probe = async () => {
-		await runtime.db.run(sql`SELECT 1 AS probe`);
-	};
-	// liveHandler is sync but accepts a probe fn — wrap with await-by-throw.
-	// The handler swallows thrown errors and returns 503, so a rejected
-	// promise from probe() needs to be converted to a sync throw.
-	// Easiest: pre-run the probe ourselves and pass either a no-op or a
-	// throwing closure to liveHandler.
-	let probeError: unknown = null;
-	try {
-		await probe();
-	} catch (e) {
-		probeError = e;
-	}
-	const result = liveHandler(() => {
-		if (probeError) throw probeError;
+	const db = c.env?.DB;
+	const result = await liveHandler(
+		db
+			? async () => {
+					const row = await db.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+					if (row?.ok !== 1) throw new Error("unexpected_result");
+				}
+			: undefined,
+	);
+	return new Response(JSON.stringify(result.kind === "json" ? result.body : null), {
+		status: result.status,
+		headers: result.headers,
 	});
-	return toResponse(c, result);
 });

@@ -45,9 +45,16 @@ jobs:
       timeout-minutes: 15
       verify-command: |
         EXPECTED=$(jq -r .version package.json)
-        HTTP=$(curl -fsS -o /tmp/live.json -w "%{http_code}" https://lyre.hexly.ai/api/live || echo "000")
-        ACTUAL=$(jq -r .version /tmp/live.json 2>/dev/null || echo "?")
-        test "$HTTP" = "200" && test "$ACTUAL" = "$EXPECTED"
+        HDR=$(mktemp)
+        BODY=$(mktemp)
+        trap 'rm -f "$HDR" "$BODY"' EXIT
+        CODE=$(curl -sS -m 5 --max-redirs 0 -D "$HDR" -o "$BODY" -w '%{http_code}' https://lyre.hexly.ai/api/live)
+        test "$CODE" -eq 200
+        grep -Eiq '^content-type:[[:space:]]*application/json[[:space:]]*;[[:space:]]*charset=utf-8[[:space:]]*$' "$HDR"
+        grep -Eiq '^cache-control:.*\bno-store\b' "$HDR"
+        grep -Eiq '^x-robots-tag:.*\bnoindex\b' "$HDR"
+        grep -Eiq '^x-content-type-options:.*\bnosniff\b' "$HDR"
+        jq -e --arg v "$EXPECTED" '.status == "ok" and .version == $v and .checks.db == "ok"' "$BODY" >/dev/null
       verify-retries: 6
       verify-retry-seconds: 5
     secrets:

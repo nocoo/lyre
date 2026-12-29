@@ -13,13 +13,41 @@ import { describe, expect, test } from "bun:test";
 import { buildAppWithCtx, setupAnonCtx, setupAuthedCtx } from "./_helpers";
 
 describe("worker routes — happy path", () => {
-	test("GET /api/live returns 200", async () => {
+	test("GET /api/live returns 200 with required headers and checks", async () => {
 		const { ctx } = await setupAuthedCtx();
 		const app = buildAppWithCtx(ctx);
-		const res = await app.request("/api/live");
+		const db = {
+			prepare: () => ({ first: async () => ({ ok: 1 }) }),
+		} as unknown as D1Database;
+		const res = await app.request("/api/live", {}, { DB: db } as never);
 		expect(res.status).toBe(200);
-		const body = (await res.json()) as { status: string };
+		expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+		expect(res.headers.get("cache-control")).toBe("no-store");
+		expect(res.headers.get("x-robots-tag")).toBe("noindex");
+		expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+		const body = (await res.json()) as { status: string; checks: { db: string } };
 		expect(body.status).toBe("ok");
+		expect(body.checks).toEqual({ db: "ok" });
+	});
+
+	test("GET /api/live returns 503 when DB binding is missing or returns invalid result", async () => {
+		const { ctx } = await setupAuthedCtx();
+		const app = buildAppWithCtx(ctx);
+		const missing = await app.request("/api/live");
+		expect(missing.status).toBe(503);
+		expect(await missing.json()).toMatchObject({
+			status: "down",
+			checks: { db: "error" },
+		});
+		const badDb = {
+			prepare: () => ({ first: async () => ({ ok: 0 }) }),
+		} as unknown as D1Database;
+		const bad = await app.request("/api/live", {}, { DB: badDb } as never);
+		expect(bad.status).toBe(503);
+		expect(await bad.json()).toMatchObject({
+			status: "down",
+			checks: { db: "error" },
+		});
 	});
 
 	test("GET /api/me returns user payload when authed", async () => {

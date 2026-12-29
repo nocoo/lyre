@@ -46,12 +46,13 @@ import { upload } from "./routes/upload";
 export const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
 
 app.use("*", secureHeaders());
+app.route("/api/live", live);
+
 app.use("/api/*", csrfGuard());
 app.use("/api/*", runtimeContext());
 app.use("/api/*", bearerAuth());
 app.use("/api/*", accessAuth());
 
-app.route("/api/live", live);
 app.route("/api/me", me);
 app.route("/api/folders", folders);
 app.route("/api/tags", tags);

@@ -21,7 +21,7 @@ Docs: [README](README.md) · [Development](docs/08-development.md) · [Architect
 - **Native permissions & UI**: Preserve signing identity; default native tests disable live audio; keep `lucide-react` as the sole web icon library.
 - **Swift 6 & modal streams**: Use immutable `nonisolated` constants in `@Sendable` closures (no warning suppression); keep modal stream consumers non-blocking.
 - **Verification discipline**: Record accessibility/permission blockers as unverified manual checks, never passing UI tests.
-- **CD & D1 order**: Apply D1 migrations before dependent deploys; `main` push (`deploy=true`) deploys Worker (tags never deploy) — wait for CD before tagging.
+- **CD & D1 order**: Apply D1 migrations before dependent deploys; `main` push (`deploy=true`) deploys Worker (tags never deploy) — wait for CD before tagging. For `/api/live` and monitoring setup, use `system1-live`.
 - **macOS DMG**: Sign with Developer ID (`LYRE_ALLOW_ADHOC=1` breaks TCC); attach DMG, `SHA256SUMS`, & recovery notes ([runbook](docs/12-agent-operations.md)).
 
 ## Quality Exceptions
