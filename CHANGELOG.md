@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.1.13 (2026-12-29)
+
+### Changed
+
+- Harden `/api/live` per `system1-live` (B2): mount `/api/live` before `csrfGuard`/`runtimeContext`/`bearerAuth`/`accessAuth`, probe `SELECT 1 AS ok` with explicit `!DB` guard and shared 2,000 ms `withDeadline` timeout, return HTTP `503` `status: "down"` with `checks: { db }` and `console.error` (removing raw `database.error` leak), and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
+- Migrate web UI components and pages to `@nocoo/basalt` `3.10` primitives.
+
+This release publishes Web/Worker changes only; macOS `project.yml` stays at `2.1.8`.
+
 ## v2.1.12 (2026-12-20)
 
 ### Changed
