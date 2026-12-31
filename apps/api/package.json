@@ -13,7 +13,7 @@
 	},
 	"dependencies": {
 		"@lyre/api": "workspace:*",
-		"ai": "7.1.19",
+		"ai": "7.1.23",
 		"drizzle-orm": "^0.45.4",
 		"hono": "4.13.26",
 		"jose": "6.3.1"
@@ -23,7 +23,7 @@
 		"@cloudflare/workers-types": "5.20261217.1",
 		"@types/bun": "1.5.0",
 		"@types/node": "26.6.12",
-		"cf": "1.1.0",
-		"vite": "8.4.5"
+		"cf": "1.4.0",
+		"vite": "8.4.6"
 	}
 }
