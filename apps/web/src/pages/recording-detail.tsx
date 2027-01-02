@@ -769,8 +769,8 @@ function RecordingDetailContent({ id }: { id: string }) {
 
 			{/* ── Row 1: Player + Metadata (2/3) | Properties (1/3) ── */}
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-				<div className="lg:col-span-2">
-					<LayerCard className="h-full flex flex-col gap-4">
+				<div className="min-w-0 lg:col-span-2">
+					<LayerCard className="flex h-full min-w-0 flex-col gap-4">
 						<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 							<Play className="h-3.5 w-3.5" strokeWidth={1.5} />
 							Playback &amp; File Info
@@ -795,7 +795,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 						/>
 					</LayerCard>
 				</div>
-				<div className="lg:col-span-1">
+				<div className="min-w-0 lg:col-span-1">
 					<EditableProperties
 						title={editTitle}
 						onTitleChange={setEditTitle}
@@ -834,7 +834,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 			{/* ── Row 2: AI Summary (2/3) | AI Info (1/3) ── */}
 			{vm.hasTranscription && (
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<AiSummaryCard
 							summary={aiSummary}
 							streamingText={manualStreamingText}
@@ -847,7 +847,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 							onRegenerate={() => setFeedbackOpen(true)}
 						/>
 					</div>
-					<div className="lg:col-span-1">
+					<div className="min-w-0 lg:col-span-1">
 						<AiInfoCard provider={aiProvider} model={aiModel} />
 					</div>
 				</div>
@@ -856,7 +856,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 			{/* ── Row 3: Transcription (2/3) | Job Details (1/3) ── */}
 			{vm.hasTranscription && vm.transcription && (
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<TranscriptViewer
 							transcription={vm.transcription}
 							recordingId={id}
@@ -865,7 +865,7 @@ function RecordingDetailContent({ id }: { id: string }) {
 						/>
 					</div>
 					{vm.job?.isCompleted && (
-						<div className="lg:col-span-1">
+						<div className="min-w-0 lg:col-span-1">
 							<JobInfoCard
 								model={vm.job.model}
 								submitTime={vm.job.submitTime}
@@ -954,7 +954,7 @@ function MetadataGrid({
 	return (
 		<div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
 			{items.map((item) => (
-				<div key={item.label}>
+				<div key={item.label} className="min-w-0">
 					<p className="text-xs font-medium text-basalt-muted-foreground">{item.label}</p>
 					<p className="mt-1 text-sm text-basalt-foreground truncate">{item.value}</p>
 				</div>
@@ -1012,33 +1012,33 @@ function JobInfoCard({
 	estimatedCost: string;
 }) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<p className="flex items-center gap-2 mb-3 text-xs font-medium text-basalt-muted-foreground">
 				<Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
 				Job Details
 			</p>
-			<div className="grid grid-cols-2 gap-x-6 gap-y-2">
-				<div>
+			<div className="grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Model</p>
-					<p className="text-sm text-basalt-foreground font-mono">{model}</p>
+					<p className="break-all font-mono text-sm text-basalt-foreground">{model}</p>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Audio Processed</p>
 					<p className="text-sm text-basalt-foreground">{usageSeconds}</p>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Estimated Cost</p>
 					<p className="text-sm text-basalt-foreground">{estimatedCost}</p>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Processing Time</p>
 					<p className="text-sm text-basalt-foreground">{processingDuration}</p>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Submitted</p>
 					<p className="text-sm text-basalt-foreground">{submitTime}</p>
 				</div>
-				<div>
+				<div className="min-w-0">
 					<p className="text-xs text-basalt-muted-foreground">Completed</p>
 					<p className="text-sm text-basalt-foreground">{endTime}</p>
 				</div>
@@ -1111,8 +1111,8 @@ function AiSummaryCard({
 	const buttonHandler = isRegenerate ? onRegenerate : onGenerate;
 
 	return (
-		<LayerCard className="h-full">
-			<div className="flex items-center justify-between mb-3">
+		<LayerCard className="h-full min-w-0">
+			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div className="flex items-center gap-2 min-w-0">
 					<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 						<Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -1234,7 +1234,7 @@ function SaveIndicatorChip({
 
 function AiInfoCard({ provider, model }: { provider: string; model: string }) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<p className="flex items-center gap-2 mb-3 text-xs font-medium text-basalt-muted-foreground">
 				<Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
 				AI Configuration
@@ -1249,7 +1249,7 @@ function AiInfoCard({ provider, model }: { provider: string; model: string }) {
 						<Cpu className="h-3.5 w-3.5" strokeWidth={1.5} />
 						Model
 					</p>
-					<p className="mt-1 text-sm text-basalt-foreground font-mono">
+					<p className="mt-1 break-all font-mono text-sm text-basalt-foreground">
 						{model || "Not configured"}
 					</p>
 				</div>
@@ -1316,7 +1316,7 @@ function EditableProperties({
 	onFolderChange: (folderId: string | null) => void;
 }) {
 	return (
-		<LayerCard className="h-full space-y-4">
+		<LayerCard className="h-full min-w-0 space-y-4">
 			<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 				<Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
 				Properties
@@ -1526,13 +1526,13 @@ function RecordingDetailSkeleton() {
 	return (
 		<div className="space-y-6">
 			{/* Back link */}
-			<Skeleton width={160} height={16} />
+			<Skeleton width={160} height={16} className="max-w-full" />
 
 			{/* Header row: title + description on the left, action buttons on the right */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
 				<div className="min-w-0 space-y-2">
-					<div className="flex items-center gap-3">
-						<Skeleton width={224} height={28} />
+					<div className="flex flex-wrap items-center gap-3">
+						<Skeleton width={224} height={28} className="max-w-full" />
 						<Skeleton width={80} height={20} className="rounded-basalt-full" />
 					</div>
 					<Skeleton height={16} className="max-w-96" />
@@ -1546,28 +1546,28 @@ function RecordingDetailSkeleton() {
 
 			{/* Row 1: Playback + File Info (2/3) | Properties (1/3) */}
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-				<div className="lg:col-span-2">
-					<LayerCard className="h-full flex flex-col gap-4">
-						<Skeleton width={160} height={12} />
+				<div className="min-w-0 lg:col-span-2">
+					<LayerCard className="flex h-full min-w-0 flex-col gap-4">
+						<Skeleton width={160} height={12} className="max-w-full" />
 						{/* Player row */}
 						<div className="flex items-center gap-3">
-							<Skeleton variant="circle" width={40} height={40} />
+							<Skeleton variant="circle" width={40} height={40} className="shrink-0" />
 							<Skeleton height={8} className="flex-1 rounded-basalt-full" />
-							<Skeleton width={56} height={16} />
+							<Skeleton width={56} height={16} className="shrink-0" />
 						</div>
 						{/* Metadata grid (mirrors 2×4 layout on lg) */}
 						<div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
 							{Array.from({ length: 8 }, (_, i) => `meta-${i}`).map((key) => (
-								<div key={key} className="space-y-2">
-									<Skeleton width={64} height={12} />
-									<Skeleton width={96} height={16} />
+								<div key={key} className="min-w-0 space-y-2">
+									<Skeleton width={64} height={12} className="max-w-full" />
+									<Skeleton width={96} height={16} className="max-w-full" />
 								</div>
 							))}
 						</div>
 					</LayerCard>
 				</div>
-				<div className="lg:col-span-1">
-					<LayerCard className="h-full space-y-4">
+				<div className="min-w-0 lg:col-span-1">
+					<LayerCard className="h-full min-w-0 space-y-4">
 						{Array.from({ length: 4 }, (_, i) => `prop-${i}`).map((key) => (
 							<div key={key} className="space-y-2">
 								<Skeleton width={64} height={12} />

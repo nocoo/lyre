@@ -164,7 +164,7 @@ function FolderRow({
 					strokeWidth={1.5}
 				/>
 
-				<span className="text-sm font-mono text-basalt-foreground truncate flex-1">
+				<span className="min-w-0 flex-1 truncate font-mono text-sm text-basalt-foreground">
 					{folder.id}
 				</span>
 
@@ -192,7 +192,7 @@ function FolderRow({
 					{folder.files.map((file) => (
 						<div key={file.key} className="flex items-center gap-2 py-1 text-xs">
 							{getFileIcon(file.key)}
-							<span className="text-basalt-muted-foreground truncate flex-1">
+							<span className="min-w-0 flex-1 truncate text-basalt-muted-foreground">
 								{getFileName(file.key)}
 							</span>
 							<span className="text-basalt-muted-foreground font-mono shrink-0">
@@ -227,7 +227,7 @@ function UserSection({
 			<Collapsible open={expanded} onOpenChange={setExpanded}>
 				<LayerCard.Header asChild>
 					<CollapsibleTrigger className="hover:bg-basalt-hover transition-colors">
-						<div className="flex flex-1 min-w-0 items-center gap-3">
+						<div className="flex flex-1 min-w-0 flex-wrap items-center gap-3">
 							<User className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
 
 							<div className="flex-1 text-left min-w-0">
@@ -235,13 +235,13 @@ function UserSection({
 									{user.userName ?? user.userId}
 								</span>
 								{user.userEmail && (
-									<span className="text-xs text-basalt-muted-foreground ml-2">
+									<span className="text-xs text-basalt-muted-foreground ml-2 break-all">
 										{user.userEmail}
 									</span>
 								)}
 							</div>
 
-							<div className="flex items-center gap-3 shrink-0">
+							<div className="flex flex-wrap items-center gap-3 shrink-0">
 								<span className="text-xs text-basalt-muted-foreground">{totalFiles} files</span>
 								<span className="text-sm font-mono font-medium">{formatBytes(totalSize)}</span>
 								{totalOrphans > 0 && (
@@ -259,7 +259,7 @@ function UserSection({
 					{user.uploads.folders.length > 0 && (
 						<div>
 							<div className="px-4 py-2 bg-basalt-secondary/30">
-								<div className="flex items-center gap-2">
+								<div className="flex flex-wrap items-center gap-2">
 									<span className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 										Uploads
 									</span>
@@ -292,7 +292,7 @@ function UserSection({
 					{user.results.folders.length > 0 && (
 						<div>
 							<div className="px-4 py-2 bg-basalt-secondary/30">
-								<div className="flex items-center gap-2">
+								<div className="flex flex-wrap items-center gap-2">
 									<span className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 										Results
 									</span>
@@ -445,25 +445,25 @@ export function OssStorageSection() {
 		return (
 			<div className="space-y-6">
 				{/* Summary cards */}
-				<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					{Array.from({ length: 4 }, (_, i) => `oss-sum-${i}`).map((key) => (
 						<StatCardSkeleton key={key} />
 					))}
 				</div>
 				{/* Action bar */}
-				<div className="flex items-center justify-between gap-3">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<Skeleton variant="block" width={96} height={32} />
-					<Skeleton width={160} height={16} />
+					<Skeleton width={160} height={16} className="max-w-full" />
 				</div>
 				{/* User sections */}
 				<div className="space-y-2">
 					{Array.from({ length: 3 }, (_, i) => `oss-row-${i}`).map((key) => (
 						<LayerCard key={key} padding="sm" outlined className="flex items-center gap-3">
-							<Skeleton width={16} height={16} />
-							<Skeleton width={160} height={16} />
+							<Skeleton width={16} height={16} className="shrink-0" />
+							<Skeleton width={160} height={16} className="min-w-0 flex-1 max-w-40" />
 							<div className="flex-1" />
-							<Skeleton width={64} height={16} />
-							<Skeleton width={80} height={16} />
+							<Skeleton width={64} height={16} className="shrink-0" />
+							<Skeleton width={80} height={16} className="hidden shrink-0 sm:block" />
 						</LayerCard>
 					))}
 				</div>
@@ -478,7 +478,7 @@ export function OssStorageSection() {
 	return (
 		<div className="space-y-6">
 			{/* Summary cards */}
-			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				<StatCard
 					label="Total Storage"
 					value={formatBytes(data.summary.totalSize)}
@@ -509,8 +509,8 @@ export function OssStorageSection() {
 			</div>
 
 			{/* Action bar */}
-			<div className="flex items-center justify-between gap-3">
-				<div className="flex items-center gap-2">
+			<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className="flex flex-wrap items-center gap-2">
 					<Button variant="outline" size="sm" onClick={scan} disabled={loading}>
 						<RefreshCw className={cn("h-3.5 w-3.5", loading && "animate-spin")} strokeWidth={1.5} />
 						Rescan
@@ -533,7 +533,7 @@ export function OssStorageSection() {
 				</div>
 
 				{selectedKeys.size > 0 && (
-					<div className="flex items-center gap-3">
+					<div className="flex flex-wrap items-center gap-3">
 						<span className="text-xs text-basalt-muted-foreground">
 							{selectedKeys.size} files selected ({formatBytes(selectedSize)})
 						</span>

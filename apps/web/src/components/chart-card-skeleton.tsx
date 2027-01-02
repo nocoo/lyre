@@ -13,10 +13,10 @@ interface ChartCardSkeletonProps {
  */
 export function ChartCardSkeleton({ titleWidth = 128, chartHeight }: ChartCardSkeletonProps) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<div className="mb-4 flex items-center gap-2">
-				<Skeleton width={16} height={16} />
-				<Skeleton width={titleWidth} height={12} />
+				<Skeleton width={16} height={16} className="shrink-0" />
+				<Skeleton width={titleWidth} height={12} className="max-w-full" />
 			</div>
 			<Skeleton variant="block" height={chartHeight} />
 		</LayerCard>

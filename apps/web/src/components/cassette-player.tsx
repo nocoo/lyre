@@ -84,7 +84,7 @@ export function CassettePlayer({
 				/>
 
 				{/* Controls row */}
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<span className="min-w-10 text-xs tabular-nums text-basalt-muted-foreground font-mono">
 						{vm.currentTimeDisplay}
 					</span>
@@ -124,7 +124,7 @@ export function CassettePlayer({
 						</Button>
 					</div>
 
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<Button
 							variant="secondary"
 							size="sm"

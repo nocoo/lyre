@@ -109,12 +109,12 @@ export function DeviceTokensSection() {
 	if (loading) {
 		return (
 			<LayerCard>
-				<div className="mb-4 flex items-center justify-between">
-					<div className="flex items-center gap-3">
-						<Skeleton variant="block" width={36} height={36} />
-						<div className="space-y-2">
-							<Skeleton width={128} height={16} />
-							<Skeleton width={256} height={12} />
+				<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+					<div className="flex min-w-0 flex-1 items-center gap-3">
+						<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+						<div className="min-w-0 flex-1 space-y-2">
+							<Skeleton width={128} height={16} className="max-w-full" />
+							<Skeleton width={256} height={12} className="max-w-full" />
 						</div>
 					</div>
 					<Skeleton variant="block" width={112} height={32} />
@@ -123,13 +123,13 @@ export function DeviceTokensSection() {
 					{Array.from({ length: 3 }, (_, i) => `token-${i}`).map((key) => (
 						<div
 							key={key}
-							className="flex items-center justify-between rounded-basalt-md border border-basalt-border px-3 py-3"
+							className="flex items-center justify-between gap-2 rounded-basalt-md border border-basalt-border px-3 py-3"
 						>
 							<div className="min-w-0 flex-1 space-y-2">
-								<Skeleton width={160} height={16} />
-								<Skeleton width={128} height={12} />
+								<Skeleton width={160} height={16} className="max-w-full" />
+								<Skeleton width={128} height={12} className="max-w-full" />
 							</div>
-							<Skeleton variant="block" width={32} height={32} />
+							<Skeleton variant="block" width={32} height={32} className="shrink-0" />
 						</div>
 					))}
 				</div>
@@ -139,12 +139,12 @@ export function DeviceTokensSection() {
 
 	return (
 		<LayerCard>
-			<div className="mb-4 flex items-center justify-between">
-				<div className="flex items-center gap-3">
-					<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+			<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+				<div className="flex min-w-0 items-center gap-3">
+					<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 						<Key className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 					</div>
-					<div>
+					<div className="min-w-0">
 						<h2 className="text-sm font-medium text-basalt-foreground">Device Tokens</h2>
 						<p className="text-xs text-basalt-muted-foreground">
 							Generate tokens for programmatic API access (e.g. macOS app).
@@ -178,8 +178,8 @@ export function DeviceTokensSection() {
 
 			{/* Create form */}
 			{showCreate && (
-				<div className="mb-4 flex items-end gap-2">
-					<div className="flex-1 space-y-2">
+				<div className="mb-4 flex flex-wrap items-end gap-2">
+					<div className="min-w-0 flex-1 space-y-2">
 						<Label htmlFor="device-token-name" className="text-sm">
 							Token name
 						</Label>
@@ -231,11 +231,11 @@ export function DeviceTokensSection() {
 					{tokens.map((token) => (
 						<div
 							key={token.id}
-							className="flex items-center justify-between rounded-basalt-md border border-basalt-border px-3 py-3"
+							className="flex items-center justify-between gap-2 rounded-basalt-md border border-basalt-border px-3 py-3"
 						>
 							<div className="min-w-0 flex-1">
-								<div className="flex items-center gap-2">
-									<span className="text-sm font-medium">{token.name}</span>
+								<div className="flex flex-wrap items-center gap-2">
+									<span className="truncate text-sm font-medium">{token.name}</span>
 									{token.lastUsedAt && (
 										<Badge variant="soft">Used {formatRelativeTime(token.lastUsedAt)}</Badge>
 									)}

@@ -55,12 +55,12 @@ export function AsrSettingsSection() {
 
 	if (!loaded) {
 		return (
-			<LayerCard className="h-full flex flex-col">
+			<LayerCard className="flex h-full min-w-0 flex-col">
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton variant="block" width={36} height={36} />
-					<div className="space-y-2">
-						<Skeleton width={128} height={16} />
-						<Skeleton width={224} height={12} />
+					<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+					<div className="min-w-0 flex-1 space-y-2">
+						<Skeleton width={128} height={16} className="max-w-full" />
+						<Skeleton width={224} height={12} className="max-w-full" />
 					</div>
 				</div>
 				<div className="space-y-2">
@@ -75,12 +75,12 @@ export function AsrSettingsSection() {
 	}
 
 	return (
-		<LayerCard className="h-full flex flex-col">
+		<LayerCard className="flex h-full min-w-0 flex-col">
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<AudioWaveform className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
-				<div>
+				<div className="min-w-0">
 					<h2 className="text-sm font-medium text-basalt-foreground">ASR Configuration</h2>
 					<p className="text-xs text-basalt-muted-foreground">
 						Cloud model for uploads without a local transcript and explicit re-transcription.

@@ -8,7 +8,6 @@ import {
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useLocationPathname } from "@/lib/router-compat";
 
 import { BreadcrumbsProvider, useBreadcrumbs } from "./breadcrumbs-context";
@@ -52,7 +51,6 @@ function headerTrail(
 }
 
 function AppShellInner({ children }: AppShellProps) {
-	const isMobile = useIsMobile();
 	const [collapsed, setCollapsed] = useState(false);
 	const [mobileOpen, setMobileOpen] = useState(false);
 	const navigationTrigger = useRef<HTMLButtonElement>(null);
@@ -70,11 +68,22 @@ function AppShellInner({ children }: AppShellProps) {
 	// biome-ignore lint/correctness/useExhaustiveDependencies: pathname triggers the effect on route change
 	useEffect(() => {
 		document.getElementById("island-scroll")?.scrollTo({ top: 0 });
+		window.scrollTo({ top: 0 });
 		setShowScrollTop(false);
 	}, [pathname]);
 
+	useEffect(() => {
+		const onWindowScroll = () => {
+			const islandTop = document.getElementById("island-scroll")?.scrollTop ?? 0;
+			setShowScrollTop(islandTop > SCROLL_THRESHOLD || window.scrollY > SCROLL_THRESHOLD);
+		};
+		window.addEventListener("scroll", onWindowScroll, { passive: true });
+		return () => window.removeEventListener("scroll", onWindowScroll);
+	}, []);
+
 	const scrollToTop = useCallback(() => {
 		document.getElementById("island-scroll")?.scrollTo({ top: 0, behavior: "smooth" });
+		window.scrollTo({ top: 0, behavior: "smooth" });
 	}, []);
 
 	const sidebar = <AppSidebar collapsed={collapsed} onCollapsedChange={setCollapsed} />;
@@ -82,37 +91,33 @@ function AppShellInner({ children }: AppShellProps) {
 	return (
 		<BasaltAppShell>
 			<AppSkipLink>Skip to main content</AppSkipLink>
-			{!isMobile ? (
-				sidebar
-			) : (
-				<SidebarDrawer
-					id={drawerId}
-					open={mobileOpen}
-					onOpenChange={setMobileOpen}
-					returnFocusRef={navigationTrigger}
-					title="Navigation"
-					description="Application navigation links and actions."
-				>
-					<MobileNavCloseProvider value={() => setMobileOpen(false)}>
-						<AppSidebar
-							collapsed={false}
-							onCollapsedChange={setCollapsed}
-							dismissDrawer={() => setMobileOpen(false)}
-						/>
-					</MobileNavCloseProvider>
-				</SidebarDrawer>
-			)}
+			<div className="hidden md:flex">{sidebar}</div>
+			<SidebarDrawer
+				id={drawerId}
+				open={mobileOpen}
+				onOpenChange={setMobileOpen}
+				returnFocusRef={navigationTrigger}
+				title="Navigation"
+				description="Application navigation links and actions."
+			>
+				<MobileNavCloseProvider value={() => setMobileOpen(false)}>
+					<AppSidebar
+						collapsed={false}
+						onCollapsedChange={setCollapsed}
+						dismissDrawer={() => setMobileOpen(false)}
+					/>
+				</MobileNavCloseProvider>
+			</SidebarDrawer>
 			<AppMain>
 				<AppHeader
 					leading={
-						isMobile ? (
-							<AppHeaderMenuButton
-								ref={navigationTrigger}
-								aria-controls={drawerId}
-								aria-expanded={mobileOpen}
-								onClick={() => setMobileOpen(true)}
-							/>
-						) : null
+						<AppHeaderMenuButton
+							ref={navigationTrigger}
+							className="md:hidden"
+							aria-controls={drawerId}
+							aria-expanded={mobileOpen}
+							onClick={() => setMobileOpen(true)}
+						/>
 					}
 					breadcrumbs={trail.breadcrumbs}
 					breadcrumbsLabel="Breadcrumb"
@@ -125,17 +130,17 @@ function AppShellInner({ children }: AppShellProps) {
 						</>
 					}
 				/>
-				<div className="relative flex min-h-0 flex-1 flex-col px-basalt-space-lg pb-basalt-space-lg md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-					<ContentIsland
-						id="island-scroll"
-						onScroll={(event) => {
-							setShowScrollTop(event.currentTarget.scrollTop > SCROLL_THRESHOLD);
-						}}
-					>
-						{children}
-					</ContentIsland>
-					<ScrollToTop visible={showScrollTop} onClick={scrollToTop} />
-				</div>
+				<ContentIsland
+					id="island-scroll"
+					onScroll={(event) => {
+						setShowScrollTop(
+							event.currentTarget.scrollTop > SCROLL_THRESHOLD || window.scrollY > SCROLL_THRESHOLD,
+						);
+					}}
+				>
+					{children}
+				</ContentIsland>
+				<ScrollToTop visible={showScrollTop} onClick={scrollToTop} />
 			</AppMain>
 		</BasaltAppShell>
 	);

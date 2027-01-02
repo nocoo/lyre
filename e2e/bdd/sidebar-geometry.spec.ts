@@ -81,7 +81,7 @@ for (const theme of ["light", "dark"] as const) {
 			const sidebar = drawer.locator("[data-basalt-sidebar]");
 			await expect(sidebar).toHaveCSS("width", "240px");
 			await expect(sidebar).not.toHaveAttribute("data-collapsed", "");
-			await expect(page.locator("[data-basalt-sidebar]")).toHaveCount(1);
+			await expect(page.locator("[data-basalt-sidebar]:visible")).toHaveCount(1);
 			const avatar = sidebar.locator('[data-slot="sidebar-user"] [class~="h-basalt-9"]');
 			await expect(avatar).toHaveCSS("width", "36px");
 			await expect(avatar).toHaveCSS("height", "36px");

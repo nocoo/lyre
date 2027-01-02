@@ -51,7 +51,7 @@ export function TranscriptViewer({
 	const activeIndex = findActiveSentenceIndex(transcription.sentences, currentTime);
 
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<div className="flex flex-wrap items-center justify-between gap-2 mb-3">
 				<p className="flex items-center gap-2 text-xs font-medium text-basalt-muted-foreground">
 					<FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -123,7 +123,7 @@ function TranscriptMeta({
 	}, [copyText]);
 
 	return (
-		<div className="flex items-center gap-3 text-xs text-basalt-muted-foreground">
+		<div className="flex flex-wrap items-center gap-3 text-xs text-basalt-muted-foreground">
 			<span>{sentenceCount} sentences</span>
 			<span>{wordCount} words</span>
 			<span className="uppercase">{language}</span>
@@ -237,7 +237,7 @@ const SentenceRow = forwardRef<
 				<Button
 					variant="ghost"
 					size="sm"
-					className="shrink-0 font-normal tabular-nums text-basalt-muted-foreground"
+					className="font-normal tabular-nums text-basalt-muted-foreground"
 					onClick={() => onSeek?.(sentence.beginTimeMs / 1000)}
 					aria-label={`Seek to ${sentence.startTime}`}
 				>
@@ -248,7 +248,7 @@ const SentenceRow = forwardRef<
 				<Button
 					variant="ghost"
 					size="sm"
-					className="flex-1 justify-start text-left font-normal text-basalt-foreground"
+					className="min-w-0 flex-1 shrink whitespace-normal justify-start text-left font-normal text-basalt-foreground"
 					onClick={() => (local ? onSeek?.(sentence.beginTimeMs / 1000) : onToggle(sentence.id))}
 					aria-expanded={local ? undefined : isExpanded}
 					aria-label={

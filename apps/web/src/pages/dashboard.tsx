@@ -72,7 +72,7 @@ function ChartTooltip({
 
 function RecordingsByMonthChart({ data }: { data: { month: string; count: number }[] }) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
 				<div className="flex items-center gap-2">
 					<Mic className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -117,7 +117,7 @@ function RecordingsByMonthChart({ data }: { data: { month: string; count: number
 
 function DurationByMonthChart({ data }: { data: { month: string; duration: number }[] }) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
 				<div className="flex items-center gap-2">
 					<Clock className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -191,7 +191,7 @@ function StatusDonutChart({ data }: { data: { status: string; count: number }[] 
 	const total = chartData.reduce((s, d) => s + d.value, 0);
 
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
 				<div className="flex items-center gap-2">
 					<Database className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -229,13 +229,13 @@ function StatusDonutChart({ data }: { data: { status: string; count: number }[] 
 					</div>
 					<div className="mt-3 grid w-full grid-cols-2 gap-x-4 gap-y-3">
 						{chartData.map((item) => (
-							<div key={item.name} className="flex flex-col items-center gap-1">
+							<div key={item.name} className="flex min-w-0 flex-col items-center gap-1">
 								<span className="text-sm font-medium text-basalt-foreground font-display">
 									{total > 0 ? `${Math.round((item.value / total) * 100)}%` : "0%"}
 								</span>
 								<div className="flex items-center gap-2">
 									<div
-										className="h-2 w-2 rounded-full"
+										className="h-2 w-2 shrink-0 rounded-full"
 										style={{
 											background: chartColor(item.colorIndex),
 										}}
@@ -264,7 +264,7 @@ function FormatBarChart({
 	}));
 
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
 				<div className="flex items-center gap-2">
 					<Files className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -318,24 +318,20 @@ function OssStorageByMonthChart({
 	data: { month: string; uploads: number; results: number }[];
 }) {
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
-				<div className="flex items-center justify-between">
+				<div className="flex items-center gap-2">
+					<HardDrive className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+					<span className="text-sm font-normal text-basalt-muted-foreground">Storage by Month</span>
+				</div>
+				<div className="flex items-center gap-4">
 					<div className="flex items-center gap-2">
-						<HardDrive className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-						<span className="text-sm font-normal text-basalt-muted-foreground">
-							Storage by Month
-						</span>
+						<div className="h-2 w-2 rounded-full" style={{ background: chart.sky }} />
+						<span className="text-xs text-basalt-muted-foreground">Uploads</span>
 					</div>
-					<div className="flex items-center gap-4">
-						<div className="flex items-center gap-2">
-							<div className="h-2 w-2 rounded-full" style={{ background: chart.sky }} />
-							<span className="text-xs text-basalt-muted-foreground">Uploads</span>
-						</div>
-						<div className="flex items-center gap-2">
-							<div className="h-2 w-2 rounded-full" style={{ background: chart.amber }} />
-							<span className="text-xs text-basalt-muted-foreground">Results</span>
-						</div>
+					<div className="flex items-center gap-2">
+						<div className="h-2 w-2 rounded-full" style={{ background: chart.amber }} />
+						<span className="text-xs text-basalt-muted-foreground">Results</span>
 					</div>
 				</div>
 			</LayerCard.Header>
@@ -406,7 +402,7 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 
 	if (total === 0) {
 		return (
-			<LayerCard className="h-full">
+			<LayerCard className="h-full min-w-0">
 				<LayerCard.Header>
 					<div className="flex items-center gap-2">
 						<FileWarning className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -421,7 +417,7 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 	}
 
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<LayerCard.Header>
 				<div className="flex items-center gap-2">
 					<FileWarning className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
@@ -459,13 +455,13 @@ function OssBreakdownDonut({ stats }: { stats: DashboardData["oss"] }) {
 					</div>
 					<div className="mt-3 grid w-full grid-cols-2 gap-x-4 gap-y-3">
 						{segments.map((item) => (
-							<div key={item.name} className="flex flex-col items-center gap-1">
+							<div key={item.name} className="flex min-w-0 flex-col items-center gap-1">
 								<span className="text-sm font-medium text-basalt-foreground font-display">
 									{formatFileSize(item.value)}
 								</span>
 								<div className="flex items-center gap-2">
 									<div
-										className="h-2 w-2 rounded-full"
+										className="h-2 w-2 shrink-0 rounded-full"
 										style={{
 											background: chartColor(item.colorIndex),
 										}}
@@ -513,19 +509,19 @@ export default function DashboardPage() {
 			<div className="space-y-8">
 				<PageHeader title="Dashboard" description="Overview of recordings and object storage." />
 				<SectionRule title="Recordings">
-					<div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
 						{Array.from({ length: 4 }, (_, i) => `rec-stat-${i}`).map((key) => (
 							<StatCardSkeleton key={key} />
 						))}
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-						<div className="lg:col-span-2">
+						<div className="min-w-0 lg:col-span-2">
 							<ChartCardSkeleton titleWidth={160} chartHeight={220} />
 						</div>
 						<ChartCardSkeleton titleWidth={128} chartHeight={220} />
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-						<div className="lg:col-span-2">
+						<div className="min-w-0 lg:col-span-2">
 							<ChartCardSkeleton titleWidth={144} chartHeight={220} />
 						</div>
 						<ChartCardSkeleton titleWidth={160} chartHeight={220} />
@@ -538,7 +534,7 @@ export default function DashboardPage() {
 						))}
 					</div>
 					<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-						<div className="lg:col-span-2">
+						<div className="min-w-0 lg:col-span-2">
 							<ChartCardSkeleton titleWidth={144} chartHeight={220} />
 						</div>
 						<ChartCardSkeleton titleWidth={144} chartHeight={220} />
@@ -567,19 +563,19 @@ export default function DashboardPage() {
 				title="Recordings"
 				hint="Overview of your audio recordings and transcription status."
 			>
-				<div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
 					{recStats.map((s) => (
 						<StatCard key={s.label} {...s} />
 					))}
 				</div>
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<RecordingsByMonthChart data={data.recordings.byMonth} />
 					</div>
 					<StatusDonutChart data={data.recordings.byStatus} />
 				</div>
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<DurationByMonthChart data={data.recordings.durationByMonth} />
 					</div>
 					<FormatBarChart data={data.recordings.byFormat} />
@@ -595,7 +591,7 @@ export default function DashboardPage() {
 					))}
 				</div>
 				<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-					<div className="lg:col-span-2">
+					<div className="min-w-0 lg:col-span-2">
 						<OssStorageByMonthChart data={data.oss.sizeByMonth} />
 					</div>
 					<OssBreakdownDonut stats={data.oss} />
