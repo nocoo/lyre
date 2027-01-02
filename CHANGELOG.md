@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.1.14 (2027-01-02)
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5` and polish mobile Safari shell & 6-Zone compliance (`viewport-fit=cover`, light/dark `theme-color`, `html` L0 background, `min-height: 100%`, CSS `hidden md:flex` rail + persistent `SidebarDrawer`, direct `ContentIsland` child, safe-area `fixed` `ScrollToTop`, explicit `grid-cols-1` + `min-w-0` responsive grids, and multi-line transcript button wrapping) (#210).
+- Bump dependencies (`cf` `1.4.0`, `vite` `8.4.6`, `ai` `7.1.23`, `@vitejs/plugin-react` `6.4.0`, `ws` override `^8.23.4`) (#208).
+
+This release publishes Web/Worker changes only; macOS `project.yml` stays at `2.1.8`.
+
 ## v2.1.13 (2026-12-29)
 
 ### Changed
