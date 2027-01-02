@@ -355,7 +355,7 @@ function RecordingsPageInner() {
 						</div>
 
 						{/* Selection count + delete action */}
-						<div className="flex items-center justify-between">
+						<div className="flex flex-wrap items-center justify-between gap-2">
 							<p className="text-xs text-basalt-muted-foreground">
 								{selectedIds.size === 0
 									? "Click recordings to select them, or use quick-select presets above"
@@ -446,10 +446,10 @@ function RecordingsPageInner() {
 							{Array.from({ length: 5 }, (_, i) => `list-skeleton-${i}`).map((key) => (
 								<LayerCard key={key} className="flex items-start gap-3">
 									<Skeleton variant="block" width={40} height={40} className="shrink-0" />
-									<div className="flex-1 space-y-2">
+									<div className="min-w-0 flex-1 space-y-2">
 										<Skeleton width="60%" height={16} />
 										<Skeleton width={96} height={12} />
-										<div className="flex gap-3">
+										<div className="flex flex-wrap gap-3">
 											<Skeleton width={64} height={12} />
 											<Skeleton width={56} height={12} />
 											<Skeleton width={80} height={12} />
@@ -461,7 +461,7 @@ function RecordingsPageInner() {
 					) : (
 						<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 							{Array.from({ length: 6 }, (_, i) => `tile-skeleton-${i}`).map((key) => (
-								<LayerCard key={key} className="flex flex-col h-44">
+								<LayerCard key={key} className="flex h-44 min-w-0 flex-col">
 									<div className="flex items-center justify-between mb-3">
 										<Skeleton variant="block" width={36} height={36} />
 										<Skeleton width={64} height={20} className="rounded-basalt-full" />
@@ -511,7 +511,7 @@ function RecordingsPageInner() {
 						{listVM.cards.map((card, i) => (
 							<div
 								key={card.id}
-								className="animate-fade-up"
+								className="min-w-0 animate-fade-up"
 								style={{ animationDelay: `${i * 50}ms` }}
 							>
 								<RecordingTileCard
@@ -527,7 +527,7 @@ function RecordingsPageInner() {
 
 				{/* Pagination */}
 				{listVM.totalPages > 1 && (
-					<div className="flex items-center justify-center gap-2 pt-2">
+					<div className="flex flex-wrap items-center justify-center gap-2 pt-2">
 						<Button
 							variant="outline"
 							size="sm"

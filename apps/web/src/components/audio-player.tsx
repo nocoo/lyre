@@ -246,7 +246,7 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle, AudioPlayerProps>(funct
 							aria-label="Audio progress"
 						/>
 					</div>
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<span className="min-w-10 text-xs tabular-nums text-basalt-muted-foreground">
 							{vm.currentTimeDisplay}
 						</span>

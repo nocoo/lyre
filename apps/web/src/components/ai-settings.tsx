@@ -216,23 +216,23 @@ export function AiSettingsSection() {
 
 	if (!loaded) {
 		return (
-			<LayerCard className="h-full">
+			<LayerCard className="h-full min-w-0">
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton variant="block" width={36} height={36} />
-					<div className="space-y-2">
-						<Skeleton width={128} height={16} />
-						<Skeleton width={224} height={12} />
+					<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+					<div className="min-w-0 flex-1 space-y-2">
+						<Skeleton width={128} height={16} className="max-w-full" />
+						<Skeleton width={224} height={12} className="max-w-full" />
 					</div>
 				</div>
-				<div className="grid gap-4 sm:grid-cols-2">
+				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					{Array.from({ length: 4 }, (_, i) => `ai-field-${i}`).map((key) => (
-						<div key={key} className="space-y-2">
+						<div key={key} className="min-w-0 space-y-2">
 							<Skeleton width={64} height={12} />
 							<Skeleton variant="block" height={36} />
 						</div>
 					))}
 				</div>
-				<div className="mt-4 flex items-center gap-2">
+				<div className="mt-4 flex flex-wrap items-center gap-2">
 					<Skeleton variant="block" width={80} height={32} />
 					<Skeleton variant="block" width={128} height={32} />
 				</div>
@@ -241,12 +241,12 @@ export function AiSettingsSection() {
 	}
 
 	return (
-		<LayerCard className="h-full">
+		<LayerCard className="h-full min-w-0">
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<Bot className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
-				<div>
+				<div className="min-w-0">
 					<h2 className="text-sm font-medium text-basalt-foreground">AI Configuration</h2>
 					<p className="text-xs text-basalt-muted-foreground">
 						Configure LLM provider for AI-powered summaries.
@@ -254,13 +254,13 @@ export function AiSettingsSection() {
 				</div>
 			</div>
 
-			<div className="grid gap-4 sm:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				{/* Provider */}
 				<Select
 					value={settings.provider || NONE_PROVIDER_VALUE}
 					onValueChange={handleProviderChange}
 				>
-					<Field label="Provider" htmlFor="ai-provider">
+					<Field label="Provider" htmlFor="ai-provider" className="min-w-0">
 						<SelectTrigger id="ai-provider" className="w-full">
 							<SelectValue placeholder="Select a provider..." />
 						</SelectTrigger>
@@ -286,7 +286,7 @@ export function AiSettingsSection() {
 							value={presetModels.includes(settings.model) ? settings.model : CUSTOM_MODEL_VALUE}
 							onValueChange={handleModelSelect}
 						>
-							<Field label="Model" htmlFor="ai-model">
+							<Field label="Model" htmlFor="ai-model" className="min-w-0">
 								<SelectTrigger id="ai-model" className="w-full">
 									<SelectValue />
 								</SelectTrigger>
@@ -301,7 +301,7 @@ export function AiSettingsSection() {
 							</SelectContent>
 						</Select>
 					) : presetModels.length > 0 && isCustomModel ? (
-						<div className="space-y-2">
+						<div className="min-w-0 space-y-2">
 							<Label htmlFor="ai-custom-model" className="text-sm">
 								Model
 							</Label>
@@ -314,7 +314,7 @@ export function AiSettingsSection() {
 										setSettings((s) => ({ ...s, model: e.target.value }));
 									}}
 									placeholder="Enter model name"
-									className="flex-1"
+									className="min-w-0 flex-1"
 								/>
 								<Button
 									variant="ghost"
@@ -334,7 +334,7 @@ export function AiSettingsSection() {
 							</div>
 						</div>
 					) : (
-						<div className="space-y-2">
+						<div className="min-w-0 space-y-2">
 							<Label htmlFor="ai-model-input" className="text-sm">
 								Model
 							</Label>
@@ -349,7 +349,7 @@ export function AiSettingsSection() {
 
 				{/* Model — free text for custom provider */}
 				{isCustomProvider && (
-					<div className="space-y-2">
+					<div className="min-w-0 space-y-2">
 						<Label htmlFor="ai-model-custom" className="text-sm">
 							Model
 						</Label>
@@ -364,7 +364,7 @@ export function AiSettingsSection() {
 
 				{/* Custom provider: Base URL */}
 				{isCustomProvider && (
-					<div className="space-y-2">
+					<div className="min-w-0 space-y-2">
 						<Label htmlFor="ai-base-url" className="text-sm">
 							Base URL
 						</Label>
@@ -388,7 +388,7 @@ export function AiSettingsSection() {
 							}))
 						}
 					>
-						<Field label="SDK Protocol" htmlFor="ai-sdk-type">
+						<Field label="SDK Protocol" htmlFor="ai-sdk-type" className="min-w-0">
 							<SelectTrigger id="ai-sdk-type" className="w-full">
 								<SelectValue />
 							</SelectTrigger>
@@ -411,7 +411,7 @@ export function AiSettingsSection() {
 							}))
 						}
 					>
-						<Field label="Auth Header" htmlFor="ai-auth-type">
+						<Field label="Auth Header" htmlFor="ai-auth-type" className="min-w-0">
 							<SelectTrigger id="ai-auth-type" className="w-full">
 								<SelectValue />
 							</SelectTrigger>
@@ -424,7 +424,7 @@ export function AiSettingsSection() {
 				)}
 
 				{/* API Key */}
-				<div className="space-y-2 sm:col-span-2">
+				<div className="min-w-0 space-y-2 sm:col-span-2">
 					<Label htmlFor="ai-api-key" className="text-sm">
 						API Key
 					</Label>
@@ -464,7 +464,7 @@ export function AiSettingsSection() {
 			</div>
 
 			{/* Actions */}
-			<div className="mt-4 flex items-center gap-2">
+			<div className="mt-4 flex flex-wrap items-center gap-2">
 				<Button onClick={handleSave} disabled={saving || !settings.provider} size="sm">
 					{saving ? (
 						<Loader2 className="h-3.5 w-3.5 animate-spin" />

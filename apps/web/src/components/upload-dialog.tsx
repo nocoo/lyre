@@ -377,7 +377,7 @@ export function UploadDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Upload Recording</DialogTitle>
 					<DialogDescription>
@@ -386,9 +386,9 @@ export function UploadDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<div className="grid gap-4">
+				<div className="grid grid-cols-1 gap-4">
 					{/* File picker */}
-					<div className="grid gap-2">
+					<div className="grid min-w-0 grid-cols-1 gap-2">
 						<Label htmlFor="audio-file">Audio File</Label>
 						{!file ? (
 							<Button
@@ -434,7 +434,6 @@ export function UploadDialog({
 										size="icon-sm"
 										aria-label="Remove audio file"
 										onClick={reset}
-										className="shrink-0"
 									>
 										<X className="h-4 w-4" />
 									</Button>
@@ -452,7 +451,7 @@ export function UploadDialog({
 					</div>
 
 					{/* Title */}
-					<div className="grid gap-2">
+					<div className="grid min-w-0 grid-cols-1 gap-2">
 						<Label htmlFor="transcript-file">
 							Local transcript <span className="text-basalt-muted-foreground">(optional)</span>
 						</Label>
@@ -470,7 +469,7 @@ export function UploadDialog({
 						</p>
 					</div>
 
-					<div className="grid gap-2">
+					<div className="grid min-w-0 grid-cols-1 gap-2">
 						<Label htmlFor="recording-title">Title</Label>
 						<Input
 							id="recording-title"
@@ -482,7 +481,7 @@ export function UploadDialog({
 					</div>
 
 					{/* Description (optional) */}
-					<div className="grid gap-2">
+					<div className="grid min-w-0 grid-cols-1 gap-2">
 						<Label htmlFor="recording-description">
 							Description <span className="text-basalt-muted-foreground">(optional)</span>
 						</Label>
@@ -497,7 +496,7 @@ export function UploadDialog({
 
 					{/* Progress bar */}
 					{(state === "uploading" || state === "creating") && (
-						<div className="grid gap-2">
+						<div className="grid min-w-0 grid-cols-1 gap-2">
 							<div className="flex items-center justify-between text-sm">
 								<span className="text-basalt-muted-foreground">
 									{state === "uploading"

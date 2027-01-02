@@ -37,7 +37,7 @@ export function RecordingTileCard({
 	const body = (
 		<>
 			{/* Header: icon + status */}
-			<div className="flex items-center justify-between mb-3">
+			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
 				<div
 					className={cn(
 						"flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md",
@@ -50,7 +50,7 @@ export function RecordingTileCard({
 						<Mic className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 					)}
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Badge tone={recording.status.tone}>{recording.status.label}</Badge>
 					{recording.format !== "—" && (
 						<Badge variant="outline">
@@ -89,7 +89,7 @@ export function RecordingTileCard({
 			<div className="flex-1" />
 
 			{/* Metadata badges */}
-			<div className="flex items-center gap-3 text-xs text-basalt-muted-foreground mt-2">
+			<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-basalt-muted-foreground">
 				<span className="flex items-center gap-1 tabular-nums">
 					<Clock className="h-3 w-3" strokeWidth={1.5} />
 					{recording.duration}

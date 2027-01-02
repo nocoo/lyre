@@ -99,7 +99,7 @@ function EditableItem({
 						if (e.key === "Enter") handleSave();
 						if (e.key === "Escape") handleCancel();
 					}}
-					className="flex-1"
+					className="min-w-0 flex-1"
 					autoFocus
 					disabled={saving}
 				/>
@@ -132,8 +132,8 @@ function EditableItem({
 	return (
 		<div className="group flex items-center gap-2">
 			{colorDot && <span className={cn("h-2 w-2 rounded-full shrink-0", colorDot)} />}
-			<span className="text-sm text-basalt-foreground flex-1 truncate">{name}</span>
-			<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+			<span className="min-w-0 flex-1 truncate text-sm text-basalt-foreground">{name}</span>
+			<div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
 				<Button
 					variant="ghost"
 					size="icon-sm"
@@ -192,7 +192,7 @@ function InlineCreateForm({
 					if (e.key === "Enter") handleCreate();
 				}}
 				placeholder={placeholder}
-				className="flex-1"
+				className="min-w-0 flex-1"
 				disabled={creating}
 			/>
 			<Button
@@ -333,15 +333,15 @@ function OrganizationSection() {
 		return (
 			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton variant="block" width={36} height={36} />
-					<div className="space-y-2">
-						<Skeleton width={112} height={16} />
-						<Skeleton width={256} height={12} />
+					<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+					<div className="min-w-0 flex-1 space-y-2">
+						<Skeleton width={112} height={16} className="max-w-full" />
+						<Skeleton width={256} height={12} className="max-w-full" />
 					</div>
 				</div>
-				<div className="grid gap-6 lg:grid-cols-2">
+				<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 					{Array.from({ length: 2 }, (_, colIdx) => `org-col-${colIdx}`).map((colKey) => (
-						<div key={colKey} className="space-y-3">
+						<div key={colKey} className="min-w-0 space-y-3">
 							<div className="flex items-center gap-2">
 								<Skeleton width={14} height={14} />
 								<Skeleton width={64} height={12} />
@@ -362,10 +362,10 @@ function OrganizationSection() {
 	return (
 		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<FolderOpen className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
-				<div>
+				<div className="min-w-0">
 					<h2 className="text-sm font-medium text-basalt-foreground">Organization</h2>
 					<p className="text-xs text-basalt-muted-foreground">
 						Manage folders and tags for organizing recordings.
@@ -373,9 +373,9 @@ function OrganizationSection() {
 				</div>
 			</div>
 
-			<div className="grid gap-6 lg:grid-cols-2">
+			<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 				{/* Folders */}
-				<div className="space-y-3">
+				<div className="min-w-0 space-y-3">
 					<div className="flex items-center gap-2">
 						<FolderOpen className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
 						<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
@@ -400,7 +400,7 @@ function OrganizationSection() {
 				</div>
 
 				{/* Tags */}
-				<div className="space-y-3">
+				<div className="min-w-0 space-y-3">
 					<div className="flex items-center gap-2">
 						<Tag className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
 						<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
@@ -603,9 +603,9 @@ interface BackyHistoryData {
 
 function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
 	return (
-		<div className="flex items-baseline gap-2 text-xs">
+		<div className="flex min-w-0 items-baseline gap-2 text-xs">
 			<span className="text-basalt-muted-foreground shrink-0 w-24">{label}</span>
-			<span className="text-basalt-foreground font-mono break-all">{value}</span>
+			<span className="min-w-0 break-all font-mono text-basalt-foreground">{value}</span>
 		</div>
 	);
 }
@@ -793,10 +793,10 @@ function BackySection() {
 		return (
 			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton variant="block" width={36} height={36} />
-					<div className="space-y-2">
-						<Skeleton width={128} height={16} />
-						<Skeleton width={224} height={12} />
+					<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+					<div className="min-w-0 flex-1 space-y-2">
+						<Skeleton width={128} height={16} className="max-w-full" />
+						<Skeleton width={224} height={12} className="max-w-full" />
 					</div>
 				</div>
 				<div className="space-y-3 mb-4">
@@ -807,7 +807,7 @@ function BackySection() {
 						</div>
 					))}
 				</div>
-				<div className="flex gap-2">
+				<div className="flex flex-wrap gap-2">
 					<Skeleton variant="block" width={80} height={32} />
 					<Skeleton variant="block" width={96} height={32} />
 					<Skeleton variant="block" width={96} height={32} />
@@ -819,11 +819,11 @@ function BackySection() {
 	return (
 		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<CloudUpload className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
-				<div className="flex-1">
-					<div className="flex items-center gap-2">
+				<div className="min-w-0 flex-1">
+					<div className="flex flex-wrap items-center gap-2">
 						<h2 className="text-sm font-medium text-basalt-foreground">Remote Backup</h2>
 						<EnvironmentBadge environment={environment} />
 					</div>
@@ -862,7 +862,7 @@ function BackySection() {
 						hideLabel="Hide API key"
 					/>
 				</div>
-				<div className="flex items-center gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Button variant="outline" size="sm" onClick={handleSave} disabled={saving}>
 						{saving ? (
 							<Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -946,7 +946,7 @@ function BackySection() {
 								<h4 className="text-xs font-medium text-basalt-muted-foreground mb-1">
 									Backup Contents
 								</h4>
-								<div className="grid grid-cols-3 gap-x-4 gap-y-1">
+								<div className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2 md:grid-cols-3">
 									{Object.entries(result.request.backupStats).map(([key, count]) => (
 										<DetailRow key={key} label={key} value={String(count)} />
 									))}
@@ -981,7 +981,7 @@ function BackySection() {
 			{configured && (
 				<div className="border-t border-basalt-border pt-4">
 					<div className="flex items-center justify-between mb-3">
-						<div className="flex items-center gap-2">
+						<div className="flex flex-wrap items-center gap-2">
 							<History className="h-3.5 w-3.5 text-basalt-muted-foreground" strokeWidth={1.5} />
 							<h3 className="text-xs font-medium text-basalt-muted-foreground uppercase tracking-wider">
 								Remote History
@@ -1133,10 +1133,10 @@ function PullWebhookSection() {
 		return (
 			<LayerCard>
 				<div className="mb-4 flex items-center gap-3">
-					<Skeleton variant="block" width={36} height={36} />
-					<div className="space-y-2">
-						<Skeleton width={112} height={16} />
-						<Skeleton width={256} height={12} />
+					<Skeleton variant="block" width={36} height={36} className="shrink-0" />
+					<div className="min-w-0 flex-1 space-y-2">
+						<Skeleton width={112} height={16} className="max-w-full" />
+						<Skeleton width={256} height={12} className="max-w-full" />
 					</div>
 				</div>
 				<div className="space-y-3">
@@ -1146,7 +1146,7 @@ function PullWebhookSection() {
 							<Skeleton variant="block" height={36} />
 						</div>
 					))}
-					<div className="flex gap-2 pt-2">
+					<div className="flex flex-wrap gap-2 pt-2">
 						<Skeleton variant="block" width={96} height={32} />
 						<Skeleton variant="block" width={96} height={32} />
 					</div>
@@ -1158,10 +1158,10 @@ function PullWebhookSection() {
 	return (
 		<LayerCard>
 			<div className="mb-4 flex items-center gap-3">
-				<div className="flex h-9 w-9 items-center justify-center rounded-basalt-md bg-basalt-secondary">
+				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-secondary">
 					<Webhook className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
 				</div>
-				<div className="flex-1">
+				<div className="min-w-0 flex-1">
 					<h2 className="text-sm font-medium text-basalt-foreground">Pull Webhook</h2>
 					<p className="text-xs text-basalt-muted-foreground">
 						Allow Backy to trigger automatic backups via webhook.
@@ -1230,7 +1230,7 @@ function PullWebhookSection() {
 					</LayerCard.Well>
 
 					{/* Actions */}
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<Button variant="outline" size="sm" onClick={handleGenerate} disabled={generating}>
 							{generating ? (
 								<Loader2 className="h-3.5 w-3.5 animate-spin" />
